@@ -1,0 +1,1044 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Chấm Công Nhân Sự | HOMESTECH</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <meta name="theme-color" content="#064e3b">
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans pb-24 selection:bg-emerald-600 selection:text-white">
+
+    <!-- Header -->
+    <header class="bg-emerald-900 text-white sticky top-0 z-30 px-3.5 py-3 shadow-md flex justify-between items-center gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+            <div class="bg-amber-400 text-emerald-950 w-9 h-9 rounded-xl flex items-center justify-center font-black shadow-sm shrink-0">
+                <i class="fa-solid fa-fingerprint text-base"></i>
+            </div>
+            <div class="min-w-0">
+                <h1 class="text-xs font-black tracking-wide uppercase truncate">CHẤM CÔNG TRỰC TUYẾN</h1>
+                <p class="text-[10px] text-emerald-200 font-medium truncate">Ca: 07:30–11:30 & 13:30–17:30</p>
+            </div>
+        </div>
+
+        <a href="adminmobile.html" class="bg-emerald-800 hover:bg-emerald-700 border border-emerald-600 text-white px-3 py-2 rounded-xl text-[11px] font-black flex items-center gap-1.5 shadow-2xs transition active:scale-95 shrink-0">
+            <i class="fa-solid fa-shield-halved text-amber-300"></i> Trang Admin
+        </a>
+    </header>
+
+    <main class="max-w-lg mx-auto p-4 space-y-4">
+
+        <!-- ================= TAB 1: CHẤM CÔNG (GIỮ NGUYÊN) ================= -->
+        <div id="tabCheckIn" class="staff-tab-panel space-y-4">
+            <!-- Thẻ Đồng Hồ & Ca Tự Động Nhận Diện -->
+            <div class="bg-gradient-to-br from-emerald-900 via-emerald-800 to-teal-800 text-white p-5 rounded-3xl shadow-lg space-y-4">
+                <div class="flex justify-between items-start">
+                    <div>
+                        <span class="text-[10px] uppercase tracking-wider font-bold text-emerald-200 block">Nhân sự thực hiện</span>
+                        <div id="staffNameDisplay" class="text-base font-black text-white mt-0.5">Đang tải tài khoản...</div>
+                    </div>
+                    <span class="text-[10px] font-extrabold px-2.5 py-1 rounded-full bg-white/15 text-amber-300 border border-white/20">
+                        <i class="fa-solid fa-wand-magic-sparkles mr-1"></i> Tự động nhận ca
+                    </span>
+                </div>
+
+                <!-- Đồng hồ lớn trung tâm -->
+                <div class="bg-black/20 rounded-2xl p-4 text-center border border-white/10">
+                    <div id="clockTime" class="text-3xl font-black font-mono tracking-wider text-amber-300">--:--:--</div>
+                    <div id="clockDate" class="text-xs text-emerald-100 font-medium mt-1">--/--/----</div>
+                </div>
+
+                <!-- Ca làm việc tự động nhận diện theo giờ -->
+                <div class="grid grid-cols-2 gap-2.5 text-xs">
+                    <div class="bg-white/10 rounded-xl p-2.5 border border-white/10">
+                        <span class="text-[10px] text-emerald-200 block">Ca làm việc hiện tại</span>
+                        <strong id="autoShiftDisplay" class="text-sm font-black text-white">Ca Sáng</strong>
+                    </div>
+                    <div class="bg-white/10 rounded-xl p-2.5 border border-white/10">
+                        <span class="text-[10px] text-emerald-200 block">Loại chấm công</span>
+                        <strong id="autoTypeDisplay" class="text-sm font-black text-amber-300">Vào ca (07:30)</strong>
+                    </div>
+                </div>
+
+                <!-- Nút Chấm Công Chính -->
+                <button id="submitCheckBtn" onclick="window.handleCheckInClick()" class="w-full bg-amber-400 hover:bg-amber-300 text-emerald-950 py-4 rounded-2xl font-black text-sm shadow-xl transition flex items-center justify-center gap-2 active:scale-[0.98]">
+                    <i class="fa-solid fa-fingerprint text-lg"></i> XÁC NHẬN CHẤM CÔNG
+                </button>
+            </div>
+
+            <!-- Lịch Sử Chấm Công Hôm Nay -->
+            <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80 space-y-3">
+                <div class="flex justify-between items-center border-b border-slate-100 pb-2">
+                    <h2 class="text-xs font-black text-slate-700 uppercase flex items-center gap-1.5">
+                        <i class="fa-solid fa-clock-rotate-left text-emerald-600"></i> Lịch Sử Chấm Công Hôm Nay
+                    </h2>
+                    <span id="todayLogCount" class="text-[10px] font-extrabold bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full">0 lượt</span>
+                </div>
+                <div id="todayHistoryList" class="space-y-2.5">
+                    <p class="text-xs text-slate-400 text-center py-4">Đang tải lịch sử...</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= TAB 2: BẢNG CÔNG CÁ NHÂN THEO KỲ ================= -->
+        <div id="tabMyTimesheet" class="staff-tab-panel hidden space-y-4">
+            <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80 space-y-3.5">
+                <div class="flex justify-between items-center border-b border-slate-100 pb-2.5">
+                    <div>
+                        <h2 class="text-xs font-black text-slate-800 uppercase flex items-center gap-1.5">
+                            <i class="fa-solid fa-calendar-check text-emerald-600"></i> Bảng Công Cá Nhân
+                        </h2>
+                        <p id="mySheetStaffSub" class="text-[11px] text-slate-500 font-medium mt-0.5">Nhân viên: --</p>
+                    </div>
+                    <input type="month" id="myTimesheetMonth" onchange="window.loadMyTimesheet()" class="bg-emerald-50 border border-emerald-200 rounded-xl px-2.5 py-1.5 text-xs font-black text-emerald-800 outline-none">
+                </div>
+
+                <!-- 4 Thẻ thống kê trong kỳ -->
+                <div class="grid grid-cols-4 gap-2 text-center text-xs">
+                    <div class="bg-emerald-50 border border-emerald-200 p-2.5 rounded-xl">
+                        <span class="block text-[9px] uppercase font-black text-emerald-700">Tổng Công</span>
+                        <strong id="myTotalWorkDays" class="text-sm font-black text-emerald-800">0</strong>
+                    </div>
+                    <div class="bg-rose-50 border border-rose-200 p-2.5 rounded-xl">
+                        <span class="block text-[9px] uppercase font-black text-rose-700">Đi Trễ</span>
+                        <strong id="myLateMins" class="text-sm font-black text-rose-700">0p</strong>
+                        <span id="myLateCount" class="block text-[9px] text-rose-500 font-bold">0 lần</span>
+                    </div>
+                    <div class="bg-orange-50 border border-orange-200 p-2.5 rounded-xl">
+                        <span class="block text-[9px] uppercase font-black text-orange-700">Về Sớm</span>
+                        <strong id="myEarlyMins" class="text-sm font-black text-orange-700">0p</strong>
+                        <span id="myEarlyCount" class="block text-[9px] text-orange-500 font-bold">0 lần</span>
+                    </div>
+                    <div class="bg-amber-50 border border-amber-200 p-2.5 rounded-xl">
+                        <span class="block text-[9px] uppercase font-black text-amber-700">Chờ Duyệt</span>
+                        <strong id="myPendingCount" class="text-sm font-black text-amber-800">0</strong>
+                        <span class="block text-[9px] text-amber-600 font-bold">lượt</span>
+                    </div>
+                </div>
+
+                <!-- Chú thích màu -->
+                <div class="flex flex-wrap items-center justify-between gap-2 text-[10px] text-slate-500 bg-slate-50 px-3 py-2 rounded-xl border border-slate-100">
+                    <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-emerald-500 inline-block"></span> Đủ 1 công</span>
+                    <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-sky-500 inline-block"></span> 0.5 công</span>
+                    <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-rose-500 inline-block"></span> Trễ / Sớm</span>
+                    <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-amber-400 inline-block"></span> Chờ duyệt</span>
+                </div>
+
+                <!-- Lịch công 7 cột (T2 -> CN) -->
+                <div>
+                    <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-black text-slate-500 uppercase pb-1.5">
+                        <div>T2</div>
+                        <div>T3</div>
+                        <div>T4</div>
+                        <div>T5</div>
+                        <div>T6</div>
+                        <div class="text-amber-600">T7</div>
+                        <div class="text-rose-600">CN</div>
+                    </div>
+                    <div id="myCalendarGrid" class="grid grid-cols-7 gap-1">
+                        <p class="col-span-7 text-xs text-slate-400 text-center py-6">Đang tải bảng công...</p>
+                    </div>
+                </div>
+
+                <!-- Chi tiết ngày được chọn trên lịch -->
+                <div id="myDayDetailBox" class="hidden bg-slate-50 border border-emerald-200 rounded-2xl p-3 space-y-2 text-xs">
+                    <div class="flex justify-between items-center border-b border-slate-200 pb-1.5">
+                        <span id="myDetailDateTitle" class="font-black text-emerald-900">Chi tiết ngày --/--/----</span>
+                        <button type="button" onclick="document.getElementById('myDayDetailBox').classList.add('hidden')" class="text-slate-400 hover:text-slate-600 font-bold text-base">&times;</button>
+                    </div>
+                    <div id="myDetailLogsList" class="space-y-1.5"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= TAB 3: XIN NGHỈ PHÉP ================= -->
+        <div id="tabLeaveRequest" class="staff-tab-panel hidden space-y-4">
+            <!-- Form tạo đơn xin nghỉ phép -->
+            <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80 space-y-3.5">
+                <div class="border-b border-slate-100 pb-2">
+                    <h2 class="text-xs font-black text-slate-800 uppercase flex items-center gap-1.5">
+                        <i class="fa-solid fa-file-signature text-emerald-600"></i> Tạo Đơn Xin Nghỉ Phép
+                    </h2>
+                    <p class="text-[11px] text-slate-500 mt-0.5">Đơn gửi lên sẽ có trạng thái <strong>Chờ duyệt</strong> để Quản lý xác nhận.</p>
+                </div>
+
+                <form id="leaveRequestForm" onsubmit="window.submitLeaveRequest(event)" class="space-y-3 text-xs">
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <div>
+                            <label class="block font-bold text-slate-600 mb-1">Từ ngày <span class="text-rose-600">*</span></label>
+                            <input type="date" id="leaveFromDate" required class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-bold text-slate-800 outline-none focus:ring-2 focus:ring-emerald-600">
+                        </div>
+                        <div>
+                            <label class="block font-bold text-slate-600 mb-1">Đến ngày <span class="text-rose-600">*</span></label>
+                            <input type="date" id="leaveToDate" required class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-bold text-slate-800 outline-none focus:ring-2 focus:ring-emerald-600">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <div>
+                            <label class="block font-bold text-slate-600 mb-1">Thời gian nghỉ</label>
+                            <select id="leaveSession" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-bold text-slate-800 outline-none focus:ring-2 focus:ring-emerald-600">
+                                <option value="Cả ngày">Cả ngày (Sáng & Chiều)</option>
+                                <option value="Ca Sáng">Ca Sáng (07:30 - 11:30)</option>
+                                <option value="Ca Chiều">Ca Chiều (13:30 - 17:30)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block font-bold text-slate-600 mb-1">Loại nghỉ phép</label>
+                            <select id="leaveType" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-bold text-slate-800 outline-none focus:ring-2 focus:ring-emerald-600">
+                                <option value="Nghỉ phép năm">Nghỉ phép năm</option>
+                                <option value="Nghỉ việc riêng">Nghỉ việc riêng</option>
+                                <option value="Nghỉ ốm / Khám bệnh">Nghỉ ốm / Khám bệnh</option>
+                                <option value="Nghỉ không lương">Nghỉ không lương</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block font-bold text-slate-600 mb-1">Lý do xin nghỉ <span class="text-rose-600">*</span></label>
+                        <textarea id="leaveReason" rows="3" required placeholder="Nhập chi tiết lý do xin nghỉ phép & người bàn giao công việc (nếu có)..." class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-medium outline-none focus:ring-2 focus:ring-emerald-600"></textarea>
+                    </div>
+
+                    <button type="submit" id="submitLeaveBtn" class="w-full bg-emerald-700 hover:bg-emerald-800 text-white py-3.5 rounded-2xl font-black text-xs shadow-md shadow-emerald-700/20 transition flex items-center justify-center gap-2 active:scale-[0.99]">
+                        <i class="fa-solid fa-paper-plane"></i> GỬI ĐƠN XIN NGHỈ PHÉP
+                    </button>
+                </form>
+            </div>
+
+            <!-- Danh sách đơn xin nghỉ phép đã gửi -->
+            <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80 space-y-3">
+                <div class="flex justify-between items-center border-b border-slate-100 pb-2">
+                    <h3 class="text-xs font-black text-slate-700 uppercase flex items-center gap-1.5">
+                        <i class="fa-solid fa-list-ul text-emerald-600"></i> Đơn Xin Nghỉ Của Bạn
+                    </h3>
+                    <span id="myLeaveCountBadge" class="text-[10px] font-extrabold bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full">0 đơn</span>
+                </div>
+                <div id="myLeaveList" class="space-y-2.5">
+                    <p class="text-xs text-slate-400 text-center py-4">Bạn chưa tạo đơn xin nghỉ phép nào.</p>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- ================= THANH ĐIỀU HƯỚNG 3 TAB DƯỚI CÙNG ================= -->
+    <nav class="bg-white/95 backdrop-blur-md border-t border-slate-200 fixed bottom-0 left-0 right-0 z-40 px-3 py-2 flex justify-around items-center shadow-xl">
+        <button type="button" onclick="window.switchStaffTab('tabCheckIn', this)" class="staff-nav-btn flex flex-col items-center text-emerald-700 py-1">
+            <i class="fa-solid fa-fingerprint text-base mb-0.5"></i>
+            <span class="text-[10px] font-black">Chấm Công</span>
+        </button>
+        <button type="button" onclick="window.switchStaffTab('tabMyTimesheet', this)" class="staff-nav-btn flex flex-col items-center text-slate-400 py-1">
+            <i class="fa-solid fa-calendar-days text-base mb-0.5"></i>
+            <span class="text-[10px] font-bold">Bảng Công</span>
+        </button>
+        <button type="button" onclick="window.switchStaffTab('tabLeaveRequest', this)" class="staff-nav-btn flex flex-col items-center text-slate-400 py-1 relative">
+            <i class="fa-solid fa-file-pen text-base mb-0.5"></i>
+            <span class="text-[10px] font-bold">Xin Nghỉ Phép</span>
+            <span id="pendingLeaveNavDot" class="hidden absolute top-0.5 right-3 w-2 h-2 rounded-full bg-amber-500"></span>
+        </button>
+    </nav>
+
+    <!-- ================= POPUP CHỤP ẢNH TRỰC TIẾP & GIẢI TRÌNH KHI SAI VỊ TRÍ ================= -->
+    <div id="outsideModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl overflow-hidden border border-amber-300 flex flex-col max-h-[92vh]">
+            <!-- Header Popup -->
+            <div class="bg-amber-500 text-white px-4 py-3 flex justify-between items-center">
+                <div class="flex items-center gap-2">
+                    <i class="fa-solid fa-triangle-exclamation text-lg"></i>
+                    <div>
+                        <h3 class="text-xs font-black uppercase">Ngoài Vị Trí Công Ty</h3>
+                        <p id="outsideDistanceText" class="text-[10px] font-bold text-amber-100">Cách văn phòng --m</p>
+                    </div>
+                </div>
+                <button type="button" onclick="window.closeOutsideModal()" class="w-8 h-8 rounded-full bg-black/20 hover:bg-black/30 flex items-center justify-center text-white font-bold">
+                    &times;
+                </button>
+            </div>
+
+            <!-- Nội dung Popup -->
+            <div class="p-4 space-y-3.5 overflow-y-auto text-xs">
+                <div class="bg-amber-50 border border-amber-200 text-amber-900 p-2.5 rounded-xl text-[11px] font-medium">
+                    Bạn đang chấm công ngoài phạm vi công ty. Vui lòng <strong>chụp ảnh trực tiếp tại hiện trường</strong> và <strong>nhập lý do</strong> để gửi Quản lý duyệt.
+                </div>
+
+                <!-- Khung Camera Trực Tiếp (Không cho chọn từ Album) -->
+                <div class="space-y-2">
+                    <div class="flex justify-between items-center">
+                        <label class="font-extrabold text-slate-700 uppercase text-[11px]">1. Chụp ảnh trực tiếp <span class="text-rose-600">*</span></label>
+                        <button type="button" id="switchCamBtn" onclick="window.switchCameraFacing()" class="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-200">
+                            <i class="fa-solid fa-camera-rotate mr-1"></i> Đổi camera
+                        </button>
+                    </div>
+
+                    <div class="relative bg-slate-900 rounded-2xl overflow-hidden aspect-[4/3] border border-slate-300 flex items-center justify-center">
+                        <!-- Luồng video trực tiếp từ camera -->
+                        <video id="liveCameraVideo" autoplay playsinline muted class="w-full h-full object-cover"></video>
+                        <!-- Ảnh sau khi bấm chụp -->
+                        <img id="capturedPhotoImg" src="" alt="Ảnh đã chụp" class="hidden w-full h-full object-cover">
+                        
+                        <div id="cameraErrorOverlay" class="hidden absolute inset-0 bg-slate-900/90 text-white p-4 flex flex-col items-center justify-center text-center gap-2">
+                            <i class="fa-solid fa-video-slash text-2xl text-rose-400"></i>
+                            <p id="cameraErrorMsg" class="text-xs font-bold">Không mở được camera trực tiếp.</p>
+                            <button type="button" onclick="window.startDirectCamera()" class="bg-emerald-600 px-3 py-1.5 rounded-xl text-xs font-bold">Thử mở lại Camera</button>
+                        </div>
+                    </div>
+
+                    <!-- Nút Chụp / Chụp lại -->
+                    <div class="flex gap-2">
+                        <button type="button" id="captureSnapBtn" onclick="window.captureDirectPhoto()" class="flex-1 bg-slate-800 hover:bg-slate-900 text-white py-2.5 rounded-xl font-black text-xs flex items-center justify-center gap-1.5 shadow-sm">
+                            <i class="fa-solid fa-camera text-amber-400"></i> CHỤP ẢNH NGAY
+                        </button>
+                        <button type="button" id="retakeSnapBtn" onclick="window.retakeDirectPhoto()" class="hidden flex-1 bg-slate-200 hover:bg-slate-300 text-slate-800 py-2.5 rounded-xl font-black text-xs flex items-center justify-center gap-1.5">
+                            <i class="fa-solid fa-rotate-left"></i> CHỤP LẠI ẢNH
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Lý do giải trình -->
+                <div>
+                    <label class="block font-extrabold text-slate-700 uppercase text-[11px] mb-1">2. Lý do chấm ngoài công ty <span class="text-rose-600">*</span></label>
+                    <textarea id="outsideReason" rows="2" placeholder="VD: Hỗ trợ lắp camera trực tiếp tại nhà khách hàng..." class="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-medium outline-none focus:ring-2 focus:ring-amber-500"></textarea>
+                </div>
+
+                <!-- Nút Gửi Duyệt -->
+                <div class="flex gap-2 pt-1">
+                    <button type="button" onclick="window.closeOutsideModal()" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-600 py-3 rounded-xl font-bold">Hủy</button>
+                    <button type="button" id="submitOutsideBtn" onclick="window.submitOutsideAttendance()" class="flex-2 bg-amber-600 hover:bg-amber-700 text-white px-5 py-3 rounded-xl font-black shadow-md flex items-center justify-center gap-1.5">
+                        <i class="fa-solid fa-paper-plane"></i> GỬI CHẤM CÔNG DUYỆT
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getDatabase, ref, push, onValue, get, remove } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyCUREZAu7XSS6-JwdpUL-FbqFv0gLVIQMk",
+            authDomain: "kpihomestech.firebaseapp.com",
+            databaseURL: "https://kpihomestech-default-rtdb.asia-southeast1.firebasedatabase.app",
+            projectId: "kpihomestech",
+            storageBucket: "kpihomestech.firebasestorage.app",
+            messagingSenderId: "154523584067",
+            appId: "1:154523584067:web:37e45fc5af9c3367c7f6f6",
+            measurementId: "G-30N67568FG"
+        };
+
+        const db = getDatabase(initializeApp(firebaseConfig));
+
+        // 1. Kiểm tra phiên đăng nhập đồng bộ từ adminmobile.html
+        let loggedUser = null;
+        try {
+            const raw = localStorage.getItem('homestech_active_user');
+            if (raw) loggedUser = JSON.parse(raw);
+        } catch (e) {}
+
+        if (!loggedUser || !loggedUser.name) {
+            window.location.replace('adminmobile.html');
+        } else {
+            document.getElementById('staffNameDisplay').textContent = `${loggedUser.name}${loggedUser.role ? ' • ' + loggedUser.role : ''}`;
+            document.getElementById('mySheetStaffSub').textContent = `Nhân viên: ${loggedUser.name}`;
+        }
+
+        // Cấu hình tọa độ công ty mặc định (tự đồng bộ từ Firebase settings/companyLocation)
+        let companyConfig = {
+            lat: 11.94646,
+            lng: 108.44193,
+            radius: 100,
+            address: "287/28 Phan Đình Phùng, Đà Lạt"
+        };
+
+        onValue(ref(db, 'settings/companyLocation'), (snap) => {
+            if (snap.exists()) {
+                companyConfig = { ...companyConfig, ...snap.val() };
+            }
+        });
+
+        let latestGps = null;
+        let allTodayLogs = {};
+        let currentStream = null;
+        let facingMode = "environment"; // Mặc định camera sau
+        let capturedPhotoBase64 = "";
+        let pendingOutsideCheckData = null;
+        let myMonthRawLogs = {};
+
+        // 2. Thời gian thực & Tự động nhận diện ca (07:30-11:30 & 13:30-17:30)
+        function getVNNow() {
+            const now = new Date();
+            return new Date(now.toLocaleString("en-US", { timeZone: "Asia/Ho_Chi_Minh" }));
+        }
+
+        function getTodayStrVN() {
+            const vn = getVNNow();
+            return `${vn.getFullYear()}-${String(vn.getMonth() + 1).padStart(2, '0')}-${String(vn.getDate()).padStart(2, '0')}`;
+        }
+
+        const todayStr = getTodayStrVN();
+        document.getElementById('myTimesheetMonth').value = todayStr.slice(0, 7);
+        document.getElementById('leaveFromDate').value = todayStr;
+        document.getElementById('leaveToDate').value = todayStr;
+
+        function detectCurrentShiftAndType(vnDate) {
+            const totalMin = vnDate.getHours() * 60 + vnDate.getMinutes();
+            if (totalMin < 10 * 60) {
+                return { shift: "Sáng", checkType: "Vào ca", standardLabel: "07:30", targetMins: 7 * 60 + 30 };
+            }
+            if (totalMin < 12 * 60 + 30) {
+                return { shift: "Sáng", checkType: "Tan ca", standardLabel: "11:30", targetMins: 11 * 60 + 30 };
+            }
+            if (totalMin < 15 * 60 + 30) {
+                return { shift: "Chiều", checkType: "Vào ca", standardLabel: "13:30", targetMins: 13 * 60 + 30 };
+            }
+            return { shift: "Chiều", checkType: "Tan ca", standardLabel: "17:30", targetMins: 17 * 60 + 30 };
+        }
+
+        function updateClockAndAutoShift() {
+            const vn = getVNNow();
+            const hh = String(vn.getHours()).padStart(2, '0');
+            const mm = String(vn.getMinutes()).padStart(2, '0');
+            const ss = String(vn.getSeconds()).padStart(2, '0');
+            const dd = String(vn.getDate()).padStart(2, '0');
+            const mo = String(vn.getMonth() + 1).padStart(2, '0');
+
+            document.getElementById('clockTime').textContent = `${hh}:${mm}:${ss}`;
+            document.getElementById('clockDate').textContent = `${dd}/${mo}/${vn.getFullYear()}`;
+
+            const auto = detectCurrentShiftAndType(vn);
+            document.getElementById('autoShiftDisplay').textContent = `Ca ${auto.shift}`;
+            document.getElementById('autoTypeDisplay').textContent = `${auto.checkType} (${auto.standardLabel})`;
+        }
+        setInterval(updateClockAndAutoShift, 1000);
+        updateClockAndAutoShift();
+
+        // 3. Tự động theo dõi GPS ngầm liên tục + lấy GPS tươi khi bấm nút
+        if (navigator.geolocation) {
+            navigator.geolocation.watchPosition(
+                (pos) => {
+                    latestGps = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+                },
+                () => {},
+                { enableHighAccuracy: true, maximumAge: 10000, timeout: 15000 }
+            );
+        }
+
+        function getFreshPosition() {
+            return new Promise((resolve, reject) => {
+                if (!navigator.geolocation) {
+                    reject(new Error("Thiết bị không hỗ trợ GPS."));
+                    return;
+                }
+                navigator.geolocation.getCurrentPosition(
+                    (pos) => {
+                        latestGps = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+                        resolve(latestGps);
+                    },
+                    () => {
+                        if (latestGps) resolve(latestGps);
+                        else reject(new Error("Không lấy được tọa độ GPS. Vui lòng bật Vị trí (Location) trên điện thoại."));
+                    },
+                    { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+                );
+            });
+        }
+
+        function calcDistanceMeters(lat1, lon1, lat2, lon2) {
+            const R = 6371000;
+            const toRad = (deg) => deg * Math.PI / 180;
+            const dLat = toRad(lat2 - lat1);
+            const dLon = toRad(lon2 - lon1);
+            const a = Math.sin(dLat / 2) ** 2 +
+                      Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+            return Math.round(R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
+        }
+
+        function evaluateTimeStatus(autoShiftObj, vnDate) {
+            const curMins = vnDate.getHours() * 60 + vnDate.getMinutes();
+            const diff = curMins - autoShiftObj.targetMins;
+
+            if (autoShiftObj.checkType === "Vào ca") {
+                if (diff > 0) return { label: `Đi trễ ${diff} phút`, minutesDiff: diff };
+                return { label: "Đúng giờ", minutesDiff: 0 };
+            } else {
+                if (diff < 0) return { label: `Về sớm ${Math.abs(diff)} phút`, minutesDiff: Math.abs(diff) };
+                return { label: "Đúng giờ", minutesDiff: 0 };
+            }
+        }
+
+        // 4. Xử lý khi bấm nút Xác Nhận Chấm Công
+        window.handleCheckInClick = async () => {
+            const btn = document.getElementById('submitCheckBtn');
+            btn.disabled = true;
+            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Đang xác định vị trí...`;
+
+            try {
+                const gps = await getFreshPosition();
+                const distance = calcDistanceMeters(gps.lat, gps.lng, companyConfig.lat, companyConfig.lng);
+                const isInside = distance <= Number(companyConfig.radius || 100);
+
+                const vn = getVNNow();
+                const dateStr = getTodayStrVN();
+                const timeStr = `${String(vn.getHours()).padStart(2, '0')}:${String(vn.getMinutes()).padStart(2, '0')}:${String(vn.getSeconds()).padStart(2, '0')}`;
+                const autoShift = detectCurrentShiftAndType(vn);
+                const timeEval = evaluateTimeStatus(autoShift, vn);
+
+                const isDuplicate = Object.values(allTodayLogs).some(
+                    log => log.staffName === loggedUser.name && log.shift === autoShift.shift && log.checkType === autoShift.checkType
+                );
+                if (isDuplicate) {
+                    if (!confirm(`Bạn đã chấm "${autoShift.checkType} - Ca ${autoShift.shift}" hôm nay rồi. Vẫn tiếp tục ghi nhận?`)) {
+                        return;
+                    }
+                }
+
+                const baseRecord = {
+                    staffName: loggedUser.name,
+                    username: loggedUser.username || "",
+                    date: dateStr,
+                    time: timeStr,
+                    timestamp: Date.now(),
+                    shift: autoShift.shift,
+                    checkType: autoShift.checkType,
+                    timeStatus: timeEval.label,
+                    minutesDiff: timeEval.minutesDiff,
+                    isInsideCompany: isInside,
+                    distanceMeters: distance,
+                    gps: `${gps.lat},${gps.lng}`
+                };
+
+                if (isInside) {
+                    await push(ref(db, `attendanceLogs/${dateStr}`), {
+                        ...baseRecord,
+                        photoBase64: "",
+                        reason: "",
+                        approvalStatus: "Hợp lệ",
+                        adminNote: ""
+                    });
+                    alert(`Chấm công ${autoShift.checkType} (Ca ${autoShift.shift}) thành công lúc ${timeStr}!`);
+                } else {
+                    pendingOutsideCheckData = baseRecord;
+                    alert(`Cảnh báo: Bạn đang ở ngoài vị trí công ty (cách ${distance}m). Vui lòng chụp ảnh trực tiếp và nhập lý do để Quản lý duyệt!`);
+                    window.openOutsideModal(distance);
+                }
+
+            } catch (err) {
+                alert(err.message);
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = `<i class="fa-solid fa-fingerprint text-lg"></i> XÁC NHẬN CHẤM CÔNG`;
+            }
+        };
+
+        // 5. Điều khiển Camera Trực Tiếp trong Popup (Chặn tuyệt đối chọn từ Album)
+        window.openOutsideModal = (distance) => {
+            capturedPhotoBase64 = "";
+            document.getElementById('outsideReason').value = "";
+            document.getElementById('outsideDistanceText').textContent = `Cách công ty ${distance}m (Giới hạn ${companyConfig.radius}m)`;
+            document.getElementById('capturedPhotoImg').classList.add('hidden');
+            document.getElementById('liveCameraVideo').classList.remove('hidden');
+            document.getElementById('captureSnapBtn').classList.remove('hidden');
+            document.getElementById('retakeSnapBtn').classList.add('hidden');
+            document.getElementById('outsideModal').classList.remove('hidden');
+            window.startDirectCamera();
+        };
+
+        window.closeOutsideModal = () => {
+            window.stopDirectCamera();
+            document.getElementById('outsideModal').classList.add('hidden');
+            pendingOutsideCheckData = null;
+        };
+
+        window.stopDirectCamera = () => {
+            if (currentStream) {
+                currentStream.getTracks().forEach(track => track.stop());
+                currentStream = null;
+            }
+        };
+
+        window.startDirectCamera = async () => {
+            window.stopDirectCamera();
+            const videoEl = document.getElementById('liveCameraVideo');
+            const errOverlay = document.getElementById('cameraErrorOverlay');
+            errOverlay.classList.add('hidden');
+
+            try {
+                if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                    throw new Error("Trình duyệt không hỗ trợ truy cập camera trực tiếp.");
+                }
+                currentStream = await navigator.mediaDevices.getUserMedia({
+                    video: { facingMode: { ideal: facingMode }, width: { ideal: 1280 }, height: { ideal: 960 } },
+                    audio: false
+                });
+                videoEl.srcObject = currentStream;
+            } catch (err) {
+                document.getElementById('cameraErrorMsg').textContent = "Không thể mở camera trực tiếp. Vui lòng cấp quyền Camera cho trình duyệt!";
+                errOverlay.classList.remove('hidden');
+            }
+        };
+
+        window.switchCameraFacing = () => {
+            facingMode = facingMode === "environment" ? "user" : "environment";
+            if (!capturedPhotoBase64) {
+                window.startDirectCamera();
+            }
+        };
+
+        window.captureDirectPhoto = () => {
+            const videoEl = document.getElementById('liveCameraVideo');
+            if (!currentStream || videoEl.readyState < 2) {
+                alert("Camera chưa sẵn sàng. Vui lòng đợi 1 giây rồi bấm chụp!");
+                return;
+            }
+
+            const canvas = document.createElement('canvas');
+            const maxW = 800;
+            const scale = Math.min(1, maxW / videoEl.videoWidth);
+            canvas.width = videoEl.videoWidth * scale;
+            canvas.height = videoEl.videoHeight * scale;
+
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(videoEl, 0, 0, canvas.width, canvas.height);
+
+            ctx.fillStyle = "rgba(0,0,0,0.65)";
+            ctx.fillRect(0, canvas.height - 30, canvas.width, 30);
+            ctx.fillStyle = "#fde047";
+            ctx.font = "bold 12px sans-serif";
+            const vn = getVNNow();
+            const gpsStr = pendingOutsideCheckData ? pendingOutsideCheckData.gps : "";
+            const stamp = `${vn.toLocaleTimeString('vi-VN')} ${vn.toLocaleDateString('vi-VN')} | GPS: ${gpsStr}`;
+            ctx.fillText(stamp, 10, canvas.height - 10);
+
+            capturedPhotoBase64 = canvas.toDataURL('image/jpeg', 0.75);
+
+            const imgEl = document.getElementById('capturedPhotoImg');
+            imgEl.src = capturedPhotoBase64;
+            imgEl.classList.remove('hidden');
+            videoEl.classList.add('hidden');
+            document.getElementById('captureSnapBtn').classList.add('hidden');
+            document.getElementById('retakeSnapBtn').classList.remove('hidden');
+            window.stopDirectCamera();
+        };
+
+        window.retakeDirectPhoto = () => {
+            capturedPhotoBase64 = "";
+            document.getElementById('capturedPhotoImg').classList.add('hidden');
+            document.getElementById('liveCameraVideo').classList.remove('hidden');
+            document.getElementById('captureSnapBtn').classList.remove('hidden');
+            document.getElementById('retakeSnapBtn').classList.add('hidden');
+            window.startDirectCamera();
+        };
+
+        // 6. Gửi yêu cầu duyệt chấm công ngoài vị trí
+        window.submitOutsideAttendance = async () => {
+            if (!pendingOutsideCheckData) return;
+            const reason = document.getElementById('outsideReason').value.trim();
+
+            if (!capturedPhotoBase64) {
+                alert("Bắt buộc phải bấm CHỤP ẢNH trực tiếp hiện trường trước khi gửi!");
+                return;
+            }
+            if (!reason) {
+                alert("Vui lòng nhập lý do giải trình chấm ngoài công ty!");
+                document.getElementById('outsideReason').focus();
+                return;
+            }
+
+            const btn = document.getElementById('submitOutsideBtn');
+            btn.disabled = true;
+            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Đang gửi duyệt...`;
+
+            try {
+                await push(ref(db, `attendanceLogs/${pendingOutsideCheckData.date}`), {
+                    ...pendingOutsideCheckData,
+                    photoBase64: capturedPhotoBase64,
+                    reason: reason,
+                    approvalStatus: "Chờ duyệt",
+                    adminNote: ""
+                });
+
+                alert(`Đã gửi chấm công ${pendingOutsideCheckData.checkType} (Ca ${pendingOutsideCheckData.shift}) lúc ${pendingOutsideCheckData.time}. Đang chờ Quản lý phê duyệt!`);
+                window.closeOutsideModal();
+            } catch (err) {
+                alert("Lỗi khi gửi dữ liệu: " + err.message);
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = `<i class="fa-solid fa-paper-plane"></i> GỬI CHẤM CÔNG DUYỆT`;
+            }
+        };
+
+        // 7. Lịch sử chấm công trong ngày của tài khoản đang đăng nhập
+        onValue(ref(db, `attendanceLogs/${todayStr}`), (snap) => {
+            allTodayLogs = snap.exists() ? snap.val() : {};
+            renderTodayHistory();
+        });
+
+        function renderTodayHistory() {
+            const container = document.getElementById('todayHistoryList');
+            const badge = document.getElementById('todayLogCount');
+
+            const logs = Object.values(allTodayLogs)
+                .filter(item => loggedUser && item.staffName === loggedUser.name)
+                .sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+
+            badge.textContent = `${logs.length} lượt`;
+
+            if (logs.length === 0) {
+                container.innerHTML = '<p class="text-xs text-slate-400 text-center py-4">Bạn chưa có lượt chấm công nào hôm nay.</p>';
+                return;
+            }
+
+            container.innerHTML = logs.map(item => {
+                let statusBadge = `<span class="bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full text-[10px] font-black"><i class="fa-solid fa-check"></i> Hợp lệ</span>`;
+                if (item.approvalStatus === "Chờ duyệt") {
+                    statusBadge = `<span class="bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full text-[10px] font-black animate-pulse"><i class="fa-solid fa-clock"></i> Chờ duyệt</span>`;
+                } else if (item.approvalStatus === "Từ chối") {
+                    statusBadge = `<span class="bg-rose-100 text-rose-800 px-2 py-0.5 rounded-full text-[10px] font-black"><i class="fa-solid fa-xmark"></i> Từ chối</span>`;
+                }
+
+                const timeColor = item.timeStatus === "Đúng giờ" ? "text-emerald-600" : "text-rose-600";
+
+                return `
+                    <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-3 text-xs space-y-1.5">
+                        <div class="flex justify-between items-center">
+                            <span class="font-black text-emerald-800">${item.checkType} • Ca ${item.shift}</span>
+                            ${statusBadge}
+                        </div>
+                        <div class="flex justify-between text-[11px] text-slate-500">
+                            <span>Giờ chấm: <strong class="text-slate-800 font-mono">${item.time}</strong> (<span class="${timeColor} font-bold">${item.timeStatus}</span>)</span>
+                            <span>${item.isInsideCompany ? 'Tại Cty' : `Ngoài Cty (${item.distanceMeters}m)`}</span>
+                        </div>
+                        ${item.reason ? `<div class="text-[11px] text-amber-900 bg-amber-50 p-2 rounded-lg border border-amber-200"><strong>Lý do:</strong> ${item.reason}</div>` : ''}
+                        ${item.adminNote ? `<div class="text-[11px] text-slate-600 italic">💬 Quản lý: ${item.adminNote}</div>` : ''}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // ================= 8. TAB BẢNG CÔNG CÁ NHÂN THEO KỲ =================
+        function parseLateEarlyMinutes(rec) {
+            let lateMins = 0;
+            let earlyMins = 0;
+            if (rec.timeStatus && rec.timeStatus !== 'Đúng giờ') {
+                let mins = Number(rec.minutesDiff) || 0;
+                if (!mins) {
+                    const m = rec.timeStatus.match(/(\d+)/);
+                    if (m) mins = parseInt(m[1], 10);
+                }
+                if (rec.timeStatus.includes('Đi trễ') || rec.checkType === 'Vào ca') lateMins = mins;
+                else if (rec.timeStatus.includes('Về sớm') || rec.checkType === 'Tan ca') earlyMins = mins;
+            }
+            return { lateMins, earlyMins };
+        }
+
+        window.loadMyTimesheet = async () => {
+            const monthVal = document.getElementById('myTimesheetMonth').value;
+            const gridEl = document.getElementById('myCalendarGrid');
+            document.getElementById('myDayDetailBox').classList.add('hidden');
+            if (!monthVal || !loggedUser) return;
+
+            gridEl.innerHTML = '<p class="col-span-7 text-xs text-slate-400 text-center py-6">Đang tải dữ liệu kỳ công...</p>';
+
+            const snap = await get(ref(db, 'attendanceLogs'));
+            myMonthRawLogs = {};
+
+            if (snap.exists()) {
+                Object.entries(snap.val()).forEach(([dateKey, dayObj]) => {
+                    if (dateKey.startsWith(monthVal)) {
+                        myMonthRawLogs[dateKey] = Object.values(dayObj).filter(r => r.staffName === loggedUser.name);
+                    }
+                });
+            }
+
+            const [yearStr, monStr] = monthVal.split('-');
+            const year = parseInt(yearStr, 10);
+            const month = parseInt(monStr, 10);
+            const daysInMonth = new Date(year, month, 0).getDate();
+            const firstDayJS = new Date(year, month - 1, 1).getDay();
+            const startOffset = (firstDayJS + 6) % 7;
+
+            let totalWorkDays = 0;
+            let totalLateMins = 0, totalLateCount = 0;
+            let totalEarlyMins = 0, totalEarlyCount = 0;
+            let totalPendingCount = 0;
+            let cellsHtml = '';
+
+            for (let i = 0; i < startOffset; i++) {
+                cellsHtml += `<div class="h-16 rounded-xl bg-slate-50/50"></div>`;
+            }
+
+            for (let day = 1; day <= daysInMonth; day++) {
+                const dateKey = `${monthVal}-${String(day).padStart(2, '0')}`;
+                const records = myMonthRawLogs[dateKey] || [];
+
+                const validSet = new Set();
+                let dayLateMins = 0;
+                let dayEarlyMins = 0;
+                let hasPending = false;
+
+                records.forEach(rec => {
+                    if (rec.approvalStatus === 'Chờ duyệt') {
+                        hasPending = true;
+                        totalPendingCount++;
+                    }
+                    if (rec.approvalStatus !== 'Hợp lệ') return;
+
+                    validSet.add(`${rec.shift}_${rec.checkType}`);
+                    const { lateMins, earlyMins } = parseLateEarlyMinutes(rec);
+                    if (lateMins > 0) {
+                        dayLateMins += lateMins;
+                        totalLateMins += lateMins;
+                        totalLateCount++;
+                    }
+                    if (earlyMins > 0) {
+                        dayEarlyMins += earlyMins;
+                        totalEarlyMins += earlyMins;
+                        totalEarlyCount++;
+                    }
+                });
+
+                let dayCredit = 0;
+                if (validSet.has('Sáng_Vào ca') && validSet.has('Sáng_Tan ca')) dayCredit += 0.5;
+                else if (validSet.has('Sáng_Vào ca') || validSet.has('Sáng_Tan ca')) dayCredit += 0.25;
+
+                if (validSet.has('Chiều_Vào ca') && validSet.has('Chiều_Tan ca')) dayCredit += 0.5;
+                else if (validSet.has('Chiều_Vào ca') || validSet.has('Chiều_Tan ca')) dayCredit += 0.25;
+
+                totalWorkDays += dayCredit;
+
+                const dayViolation = dayLateMins + dayEarlyMins;
+                const isToday = dateKey === todayStr;
+
+                let cellBg = 'bg-white border-slate-200/80 text-slate-700';
+                let creditBadge = '';
+
+                if (hasPending) {
+                    cellBg = 'bg-amber-50 border-amber-400 text-amber-950';
+                    creditBadge = `<span class="text-[9px] font-black px-1 rounded bg-amber-400 text-amber-950">Chờ</span>`;
+                } else if (dayCredit > 0 && dayViolation > 0) {
+                    cellBg = 'bg-rose-50/80 border-rose-300 text-rose-900';
+                    creditBadge = `<span class="text-[9px] font-black px-1 rounded bg-rose-600 text-white">${dayCredit}c</span>`;
+                } else if (dayCredit >= 1) {
+                    cellBg = 'bg-emerald-50 border-emerald-300 text-emerald-950';
+                    creditBadge = `<span class="text-[9px] font-black px-1 rounded bg-emerald-600 text-white">1c</span>`;
+                } else if (dayCredit > 0) {
+                    cellBg = 'bg-sky-50 border-sky-300 text-sky-950';
+                    creditBadge = `<span class="text-[9px] font-black px-1 rounded bg-sky-600 text-white">${dayCredit}c</span>`;
+                }
+
+                const todayRing = isToday ? 'ring-2 ring-emerald-600' : '';
+                const hasMorning = validSet.has('Sáng_Vào ca') || validSet.has('Sáng_Tan ca');
+                const hasAfternoon = validSet.has('Chiều_Vào ca') || validSet.has('Chiều_Tan ca');
+
+                cellsHtml += `
+                    <button type="button" onclick="window.showMyDayDetail('${dateKey}')" class="h-16 p-1.5 rounded-xl border ${cellBg} ${todayRing} flex flex-col justify-between items-stretch text-left transition active:scale-95">
+                        <div class="flex justify-between items-center w-full">
+                            <span class="text-[11px] font-black leading-none">${day}</span>
+                            ${creditBadge}
+                        </div>
+                        <div class="w-full space-y-0.5">
+                            ${dayViolation > 0
+                                ? `<div class="text-[9px] font-black text-rose-600 leading-none truncate">-${dayViolation}p</div>`
+                                : (dayCredit > 0 ? `<div class="text-[8px] font-bold text-emerald-700 leading-none">Đúng giờ</div>` : '')
+                            }
+                            <div class="flex gap-0.5 pt-0.5">
+                                <span class="h-1 flex-1 rounded-full ${hasMorning ? 'bg-emerald-500' : 'bg-slate-200'}"></span>
+                                <span class="h-1 flex-1 rounded-full ${hasAfternoon ? 'bg-emerald-500' : 'bg-slate-200'}"></span>
+                            </div>
+                        </div>
+                    </button>
+                `;
+            }
+
+            gridEl.innerHTML = cellsHtml;
+            document.getElementById('myTotalWorkDays').textContent = `${totalWorkDays}c`;
+            document.getElementById('myLateMins').textContent = `${totalLateMins}p`;
+            document.getElementById('myLateCount').textContent = `${totalLateCount} lần`;
+            document.getElementById('myEarlyMins').textContent = `${totalEarlyMins}p`;
+            document.getElementById('myEarlyCount').textContent = `${totalEarlyCount} lần`;
+            document.getElementById('myPendingCount').textContent = `${totalPendingCount}`;
+        };
+
+        window.showMyDayDetail = (dateKey) => {
+            const box = document.getElementById('myDayDetailBox');
+            const titleEl = document.getElementById('myDetailDateTitle');
+            const listEl = document.getElementById('myDetailLogsList');
+
+            const [y, m, d] = dateKey.split('-');
+            titleEl.textContent = `Chi tiết ngày ${d}/${m}/${y}`;
+
+            const records = (myMonthRawLogs[dateKey] || []).sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
+
+            if (records.length === 0) {
+                listEl.innerHTML = '<p class="text-[11px] text-slate-400 italic">Không có dữ liệu chấm công trong ngày này.</p>';
+            } else {
+                listEl.innerHTML = records.map(r => {
+                    const isOk = r.approvalStatus === 'Hợp lệ';
+                    const statusBadge = isOk
+                        ? '<span class="text-[10px] font-black text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full">Hợp lệ</span>'
+                        : `<span class="text-[10px] font-black text-amber-800 bg-amber-100 px-2 py-0.5 rounded-full">${r.approvalStatus}</span>`;
+                    const timeColor = r.timeStatus === 'Đúng giờ' ? 'text-emerald-600' : 'text-rose-600 font-black';
+
+                    return `
+                        <div class="bg-white p-2.5 rounded-xl border border-slate-200/80 flex justify-between items-center gap-2 text-[11px]">
+                            <div>
+                                <div class="font-extrabold text-slate-800">${r.checkType} (Ca ${r.shift}) — <span class="font-mono text-emerald-700">${r.time}</span></div>
+                                <div class="text-slate-500">Giờ giấc: <span class="${timeColor}">${r.timeStatus}</span> • ${r.isInsideCompany ? 'Tại Cty' : `Ngoài Cty (${r.distanceMeters}m)`}</div>
+                                ${r.reason ? `<div class="text-amber-800 italic mt-0.5">Lý do: ${r.reason}</div>` : ''}
+                            </div>
+                            ${statusBadge}
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            box.classList.remove('hidden');
+        };
+
+        // ================= 9. TAB XIN NGHỈ PHÉP =================
+        window.submitLeaveRequest = async (e) => {
+            e.preventDefault();
+            if (!loggedUser) return;
+
+            const fromDate = document.getElementById('leaveFromDate').value;
+            const toDate = document.getElementById('leaveToDate').value;
+            const session = document.getElementById('leaveSession').value;
+            const leaveType = document.getElementById('leaveType').value;
+            const reason = document.getElementById('leaveReason').value.trim();
+
+            if (!fromDate || !toDate || !reason) {
+                alert("Vui lòng điền đầy đủ ngày nghỉ và lý do!");
+                return;
+            }
+            if (toDate < fromDate) {
+                alert("Ngày kết thúc không được nhỏ hơn ngày bắt đầu nghỉ!");
+                return;
+            }
+
+            const btn = document.getElementById('submitLeaveBtn');
+            btn.disabled = true;
+            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Đang gửi đơn...`;
+
+            try {
+                const vn = getVNNow();
+                const createdStr = `${String(vn.getHours()).padStart(2, '0')}:${String(vn.getMinutes()).padStart(2, '0')} ${String(vn.getDate()).padStart(2, '0')}/${String(vn.getMonth() + 1).padStart(2, '0')}/${vn.getFullYear()}`;
+
+                await push(ref(db, 'leaveRequests'), {
+                    staffName: loggedUser.name,
+                    username: loggedUser.username || "",
+                    fromDate,
+                    toDate,
+                    session,
+                    leaveType,
+                    reason,
+                    status: "Chờ duyệt",
+                    adminNote: "",
+                    createdAt: createdStr,
+                    timestamp: Date.now()
+                });
+
+                alert("Đã gửi đơn xin nghỉ phép thành công! Trạng thái hiện tại: Chờ duyệt.");
+                document.getElementById('leaveReason').value = "";
+            } catch (err) {
+                alert("Lỗi khi gửi đơn xin nghỉ: " + err.message);
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = `<i class="fa-solid fa-paper-plane"></i> GỬI ĐƠN XIN NGHỈ PHÉP`;
+            }
+        };
+
+        window.cancelMyLeaveRequest = async (id) => {
+            if (confirm("Bạn muốn hủy đơn xin nghỉ phép đang chờ duyệt này?")) {
+                await remove(ref(db, `leaveRequests/${id}`));
+            }
+        };
+
+        // Lắng nghe danh sách đơn xin nghỉ phép của nhân viên
+        onValue(ref(db, 'leaveRequests'), (snap) => {
+            const listEl = document.getElementById('myLeaveList');
+            const countBadge = document.getElementById('myLeaveCountBadge');
+            const navDot = document.getElementById('pendingLeaveNavDot');
+
+            if (!snap.exists() || !loggedUser) {
+                countBadge.textContent = '0 đơn';
+                navDot.classList.add('hidden');
+                listEl.innerHTML = '<p class="text-xs text-slate-400 text-center py-4">Bạn chưa tạo đơn xin nghỉ phép nào.</p>';
+                return;
+            }
+
+            const myLeaves = Object.entries(snap.val())
+                .filter(([, item]) => item.staffName === loggedUser.name)
+                .sort(([, a], [, b]) => (b.timestamp || 0) - (a.timestamp || 0));
+
+            countBadge.textContent = `${myLeaves.length} đơn`;
+            const hasPending = myLeaves.some(([, item]) => item.status === 'Chờ duyệt');
+            navDot.classList.toggle('hidden', !hasPending);
+
+            if (myLeaves.length === 0) {
+                listEl.innerHTML = '<p class="text-xs text-slate-400 text-center py-4">Bạn chưa tạo đơn xin nghỉ phép nào.</p>';
+                return;
+            }
+
+            const fmtDate = (iso) => {
+                if (!iso) return '';
+                const [y, m, d] = iso.split('-');
+                return `${d}/${m}/${y}`;
+            };
+
+            listEl.innerHTML = myLeaves.map(([id, item]) => {
+                let badgeHtml = `<span class="bg-amber-100 text-amber-800 px-2.5 py-0.5 rounded-full text-[10px] font-black animate-pulse"><i class="fa-solid fa-clock mr-0.5"></i> Chờ duyệt</span>`;
+                if (item.status === 'Đã duyệt') {
+                    badgeHtml = `<span class="bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded-full text-[10px] font-black"><i class="fa-solid fa-check mr-0.5"></i> Đã duyệt</span>`;
+                } else if (item.status === 'Từ chối') {
+                    badgeHtml = `<span class="bg-rose-100 text-rose-800 px-2.5 py-0.5 rounded-full text-[10px] font-black"><i class="fa-solid fa-xmark mr-0.5"></i> Từ chối</span>`;
+                }
+
+                const dateRange = item.fromDate === item.toDate
+                    ? fmtDate(item.fromDate)
+                    : `${fmtDate(item.fromDate)} → ${fmtDate(item.toDate)}`;
+
+                return `
+                    <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-3 text-xs space-y-1.5">
+                        <div class="flex justify-between items-start gap-2">
+                            <div>
+                                <div class="font-black text-slate-800">${item.leaveType} • <span class="text-emerald-700">${item.session}</span></div>
+                                <div class="text-[11px] font-bold text-slate-600 mt-0.5"><i class="fa-regular fa-calendar mr-1 text-emerald-600"></i> ${dateRange}</div>
+                            </div>
+                            ${badgeHtml}
+                        </div>
+                        <div class="text-[11px] text-slate-700 bg-white p-2 rounded-lg border border-slate-100">
+                            <strong>Lý do:</strong> ${item.reason}
+                        </div>
+                        ${item.adminNote ? `<div class="text-[11px] text-slate-600 italic">💬 Quản lý: ${item.adminNote}</div>` : ''}
+                        <div class="flex justify-between items-center pt-0.5 text-[10px] text-slate-400">
+                            <span>Gửi lúc: ${item.createdAt || ''}</span>
+                            ${item.status === 'Chờ duyệt' ? `<button type="button" onclick="window.cancelMyLeaveRequest('${id}')" class="text-rose-600 font-bold hover:underline"><i class="fa-solid fa-trash-can mr-0.5"></i> Hủy đơn</button>` : ''}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        });
+
+        // 10. Chuyển Tab trong trang nhân viên
+        window.switchStaffTab = (tabId, btnEl) => {
+            document.querySelectorAll('.staff-tab-panel').forEach(el => el.classList.add('hidden'));
+            document.getElementById(tabId).classList.remove('hidden');
+
+            document.querySelectorAll('.staff-nav-btn').forEach(b => {
+                b.className = "staff-nav-btn flex flex-col items-center text-slate-400 py-1 relative";
+                const span = b.querySelector('span:not(#pendingLeaveNavDot)');
+                if (span) span.className = "text-[10px] font-bold";
+            });
+
+            btnEl.className = "staff-nav-btn flex flex-col items-center text-emerald-700 py-1 relative";
+            const activeSpan = btnEl.querySelector('span:not(#pendingLeaveNavDot)');
+            if (activeSpan) activeSpan.className = "text-[10px] font-black";
+
+            if (tabId === 'tabMyTimesheet') {
+                window.loadMyTimesheet();
+            }
+        };
+    </script>
+</body>
+</html>

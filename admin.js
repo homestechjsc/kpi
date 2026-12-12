@@ -43,6 +43,7 @@ onValue(ref(db, 'settings'), (s) => {
 });
 
 // 4. Lắng nghe dữ liệu Nhân sự
+// 4. Lắng nghe dữ liệu Nhân sự
 onValue(ref(db, 'staffs'), (s) => {
     allStaffsData = s.exists() ? s.val() : {};
     const tbody = document.getElementById('staffTableBody');
@@ -52,14 +53,23 @@ onValue(ref(db, 'staffs'), (s) => {
             Object.entries(allStaffsData).forEach(([id, st]) => {
                 const safeStaffJson = JSON.stringify(st).replace(/"/g, '&quot;');
                 
+                // Hiển thị nhãn phân quyền tương ứng
+                const perm = st.permission || 'user';
+                let permBadge = `<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-600 border border-slate-200">user</span>`;
+                if (perm === 'admin') {
+                    permBadge = `<span class="px-2.5 py-1 rounded-full text-xs font-extrabold bg-rose-100 text-rose-700 border border-rose-200">admin</span>`;
+                } else if (perm === 'quanly') {
+                    permBadge = `<span class="px-2.5 py-1 rounded-full text-xs font-extrabold bg-amber-100 text-amber-700 border border-amber-200">quanly</span>`;
+                }
+
                 tbody.innerHTML += `
                     <tr class="hover:bg-slate-50 transition-colors">
                         <td class="p-4 pl-6 font-bold text-slate-800">${st.name || ''}</td>
                         <td class="p-4 text-slate-600 font-medium">${st.role || ''}</td>
+                        <td class="p-4">${permBadge}</td>
                         <td class="p-4 text-emerald-600 font-bold">${st.username || ''}</td>
                         <td class="p-4 text-slate-400 font-mono">••••••</td>
                         
-                        <!-- ĐOẠN CODE CỘT TELEGRAM ID VÀ NÚT TEST BOT ĐẶT Ở ĐÂY -->
                         <td class="p-4 text-blue-600 font-mono font-bold flex items-center gap-2">
                             <span>${st.telegramId || '<span class="text-slate-300 font-normal">Chưa có</span>'}</span>
                             ${st.telegramId ? `<button onclick="window.testTelegramBot('${st.telegramId}')" class="bg-emerald-50 text-emerald-600 hover:bg-emerald-100 px-2.5 py-1 rounded-lg text-[10px] font-extrabold transition" title="Gửi tin nhắn test">Test Bot</button>` : ''}
@@ -78,7 +88,7 @@ onValue(ref(db, 'staffs'), (s) => {
                     </tr>`;
             });
         } else {
-            tbody.innerHTML = `<tr><td colspan="6" class="text-center p-8 text-slate-400 font-medium">Chưa có tài khoản kỹ thuật nào trong hệ thống.</td></tr>`;
+            tbody.innerHTML = `<tr><td colspan="7" class="text-center p-8 text-slate-400 font-medium">Chưa có tài khoản kỹ thuật nào trong hệ thống.</td></tr>`;
         }
     }
     populateDropdowns();
@@ -1193,14 +1203,16 @@ window.openStaffModal = (mode, staffId = null, staffData = null) => {
         document.getElementById('editStaffOriginalUsername').value = '';
         document.getElementById('staffUsername').disabled = false;
         document.getElementById('staffTelegramId').value = '';
+        document.getElementById('staffPermission').value = 'user'; // Mặc định là user
     } else if (mode === 'edit' && staffData) {
         title.innerHTML = `<i class="fa-solid fa-user-pen text-emerald-600"></i> Chỉnh Sửa Thông Tin Nhân Sự`;
         document.getElementById('editStaffOriginalUsername').value = staffId;
         document.getElementById('staffName').value = staffData.name || '';
         document.getElementById('staffRole').value = staffData.role || '';
+        document.getElementById('staffPermission').value = staffData.permission || 'user'; // Đổ dữ liệu phân quyền
         document.getElementById('staffUsername').value = staffData.username || '';
         document.getElementById('staffPassword').value = staffData.password || '';
-        document.getElementById('staffTelegramId').value = staffData.telegramId || ''; // Đổ dữ liệu Telegram ID
+        document.getElementById('staffTelegramId').value = staffData.telegramId || '';
         document.getElementById('staffUsername').disabled = true; 
     }
 
@@ -1290,9 +1302,9 @@ window.testTelegramBot = (chatId) => {
 window.saveStaff = (e) => {
     e.preventDefault();
 
-    // 1. Lấy dữ liệu từ các ô input trong modal
     const name = document.getElementById('staffName').value.trim();
     const role = document.getElementById('staffRole').value.trim();
+    const permission = document.getElementById('staffPermission').value; // Lấy phân quyền
     const username = document.getElementById('staffUsername').value.trim();
     const password = document.getElementById('staffPassword').value.trim();
     const telegramId = document.getElementById('staffTelegramId').value.trim();
@@ -1306,20 +1318,19 @@ window.saveStaff = (e) => {
     const staffPayload = {
         name: name,
         role: role,
+        permission: permission, // Lưu lên Firebase tại staffs/{username}/permission
         username: username,
         password: password,
         telegramId: telegramId
     };
 
-    // 2. Xác định đường dẫn Firebase: Nếu sửa thì dùng ID cũ, nếu thêm mới thì dùng username mới
     const targetKey = originalUsername || username;
     const staffRef = ref(db, `staffs/${targetKey}`);
 
-    // 3. Tiến hành ghi dữ liệu lên Firebase
     set(staffRef, staffPayload)
         .then(() => {
             alert("Lưu thông tin nhân sự thành công!");
-            window.closeStaffModal(); // Đóng modal sau khi lưu xong
+            window.closeStaffModal();
         })
         .catch((err) => {
             alert("Lỗi khi lưu dữ liệu: " + err.message);

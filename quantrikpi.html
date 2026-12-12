@@ -592,6 +592,7 @@
                     <tr>
                         <th class="p-4 pl-6">Tên kỹ thuật</th>
                         <th class="p-4">Chức vụ</th>
+                        <th class="p-4">Phân quyền</th>
                         <th class="p-4">Tài khoản</th>
                         <th class="p-4">Mật khẩu</th>
                         <th class="p-4">Telegram ID</th>
@@ -628,6 +629,15 @@
                 <input type="text" id="staffRole" placeholder="VD: Kỹ thuật viên trưởng" required class="w-full border border-slate-200 bg-slate-50 rounded-xl p-3 text-sm outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition">
             </div>
             
+            <div class="space-y-1">
+    <label class="block font-bold text-slate-600">Phân quyền truy cập (adminmobile.html) <span class="text-rose-500">*</span></label>
+    <select id="staffPermission" required class="w-full border border-slate-200 bg-slate-50 rounded-xl p-3 text-sm font-bold text-slate-700 outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition">
+        <option value="user">user (Nhân viên / Kỹ thuật)</option>
+        <option value="quanly">quanly (Quản lý)</option>
+        <option value="admin">admin (Quản trị viên)</option>
+    </select>
+</div>
+
             <div class="space-y-1">
                 <label class="block font-bold text-slate-600">Tài khoản đăng nhập <span class="text-rose-500">*</span></label>
                 <input type="text" id="staffUsername" placeholder="VD: nguyenvana" required class="w-full border border-slate-200 bg-slate-50 rounded-xl p-3 text-sm outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition">

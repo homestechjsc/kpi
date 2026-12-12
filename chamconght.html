@@ -381,24 +381,6 @@
         } else {
             document.getElementById('staffNameDisplay').textContent = `${loggedUser.name}${loggedUser.role ? ' • ' + loggedUser.role : ''}`;
             applyBackLinkByPermission(loggedUser);
-
-            // Đồng bộ lại quyền mới nhất từ Firebase (phòng trường hợp phiên cũ chưa có permission)
-            if (loggedUser.username) {
-                get(ref(db, 'staffs')).then((snap) => {
-                    if (!snap.exists()) return;
-                    const matched = Object.values(snap.val()).find(
-                        st => st.username && st.username.toLowerCase() === loggedUser.username.toLowerCase()
-                    );
-                    if (matched) {
-                        const latestPerm = (matched.permission || 'user').toLowerCase();
-                        if (loggedUser.permission !== latestPerm) {
-                            loggedUser.permission = latestPerm;
-                            localStorage.setItem('homestech_active_user', JSON.stringify(loggedUser));
-                            applyBackLinkByPermission(loggedUser);
-                        }
-                    }
-                }).catch(() => {});
-            }
         }
 
         // Cấu hình tọa độ công ty mặc định (tự đồng bộ từ Firebase settings/companyLocation)
@@ -415,7 +397,33 @@
             }
         });
 
+        // Tải trước cấu hình Telegram & danh sách nhân sự để không làm chậm lúc bấm nút
+        let cachedTelegramConfig = null;
+        let cachedStaffMap = {};
+
+        onValue(ref(db, 'settings/telegram'), (snap) => {
+            cachedTelegramConfig = snap.exists() ? snap.val() : null;
+        });
+
+        onValue(ref(db, 'staffs'), (snap) => {
+            cachedStaffMap = snap.exists() ? snap.val() : {};
+            if (loggedUser && loggedUser.username) {
+                const matched = Object.values(cachedStaffMap).find(
+                    st => st.username && st.username.toLowerCase() === loggedUser.username.toLowerCase()
+                );
+                if (matched) {
+                    const latestPerm = (matched.permission || 'user').toLowerCase();
+                    if (loggedUser.permission !== latestPerm) {
+                        loggedUser.permission = latestPerm;
+                        localStorage.setItem('homestech_active_user', JSON.stringify(loggedUser));
+                        applyBackLinkByPermission(loggedUser);
+                    }
+                }
+            }
+        });
+
         let latestGps = null;
+        let latestGpsTime = 0;
         let allTodayLogs = {};
         let currentStream = null;
         let facingMode = "environment";
@@ -425,10 +433,14 @@
 
         // ================= GỬI THÔNG BÁO TELEGRAM TỰ ĐỘNG =================
         async function getTelegramRecipientsAndConfig(staffName) {
-            const snap = await get(ref(db, 'settings/telegram'));
-            if (!snap.exists()) return null;
-            const config = snap.val();
-            if (!config.botToken) return null;
+            let config = cachedTelegramConfig;
+            if (!config) {
+                const snap = await get(ref(db, 'settings/telegram'));
+                if (!snap.exists()) return null;
+                config = snap.val();
+                cachedTelegramConfig = config;
+            }
+            if (!config || !config.botToken) return null;
 
             const chatIds = new Set();
             if (config.adminChatId) {
@@ -436,14 +448,19 @@
             }
 
             if (staffName) {
-                const staffSnap = await get(ref(db, 'staffs'));
-                if (staffSnap.exists()) {
-                    const matched = Object.values(staffSnap.val()).find(
-                        s => s.name === staffName
-                    );
-                    if (matched && matched.telegramId) {
-                        chatIds.add(String(matched.telegramId).trim());
+                let staffsObj = cachedStaffMap;
+                if (!staffsObj || Object.keys(staffsObj).length === 0) {
+                    const staffSnap = await get(ref(db, 'staffs'));
+                    if (staffSnap.exists()) {
+                        staffsObj = staffSnap.val();
+                        cachedStaffMap = staffsObj;
                     }
+                }
+                const matched = Object.values(staffsObj || {}).find(
+                    s => s.name === staffName
+                );
+                if (matched && matched.telegramId) {
+                    chatIds.add(String(matched.telegramId).trim());
                 }
             }
 
@@ -745,31 +762,54 @@
         setInterval(updateClockAndAutoShift, 1000);
         updateClockAndAutoShift();
 
-        // 4. Theo dõi GPS
+        // 4. Theo dõi GPS liên tục & tối ưu lấy tọa độ tức thì (< 1s)
         if (navigator.geolocation) {
             navigator.geolocation.watchPosition(
-                (pos) => { latestGps = { lat: pos.coords.latitude, lng: pos.coords.longitude }; },
+                (pos) => {
+                    latestGps = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+                    latestGpsTime = Date.now();
+                },
                 () => {},
-                { enableHighAccuracy: true, maximumAge: 10000, timeout: 15000 }
+                { enableHighAccuracy: true, maximumAge: 15000, timeout: 10000 }
             );
         }
 
         function getFreshPosition() {
             return new Promise((resolve, reject) => {
+                // Dùng ngay tọa độ vừa cập nhật trong 45 giây gần nhất (0ms chờ)
+                if (latestGps && (Date.now() - latestGpsTime) < 45000) {
+                    resolve(latestGps);
+                    return;
+                }
+
                 if (!navigator.geolocation) {
                     reject(new Error("Thiết bị không hỗ trợ GPS."));
                     return;
                 }
+
                 navigator.geolocation.getCurrentPosition(
                     (pos) => {
                         latestGps = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+                        latestGpsTime = Date.now();
                         resolve(latestGps);
                     },
                     () => {
-                        if (latestGps) resolve(latestGps);
-                        else reject(new Error("Không lấy được tọa độ GPS. Vui lòng bật Vị trí (Location) trên điện thoại."));
+                        if (latestGps) {
+                            resolve(latestGps);
+                        } else {
+                            // Dự phòng định vị nhanh qua Wi-Fi / 4G khi đứng trong nhà
+                            navigator.geolocation.getCurrentPosition(
+                                (fallbackPos) => {
+                                    latestGps = { lat: fallbackPos.coords.latitude, lng: fallbackPos.coords.longitude };
+                                    latestGpsTime = Date.now();
+                                    resolve(latestGps);
+                                },
+                                () => reject(new Error("Không lấy được tọa độ GPS. Vui lòng bật Vị trí (Location) trên điện thoại.")),
+                                { enableHighAccuracy: false, timeout: 3000, maximumAge: 30000 }
+                            );
+                        }
                     },
-                    { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+                    { enableHighAccuracy: true, timeout: 3000, maximumAge: 15000 }
                 );
             });
         }

@@ -29,17 +29,17 @@
 
     <main class="max-w-lg mx-auto p-4 space-y-4">
 
-        <!-- ================= TAB 1: CHẤM CÔNG (GIỮ NGUYÊN) ================= -->
+        <!-- ================= TAB 1: CHẤM CÔNG IN / OUT ================= -->
         <div id="tabCheckIn" class="staff-tab-panel space-y-4">
-            <!-- Thẻ Đồng Hồ & Ca Tự Động Nhận Diện -->
+            <!-- Thẻ Đồng Hồ & Trạng Thái IN/OUT Tự Động -->
             <div class="bg-gradient-to-br from-emerald-900 via-emerald-800 to-teal-800 text-white p-5 rounded-3xl shadow-lg space-y-4">
-                <div class="flex justify-between items-start">
+                <div class="flex justify-between items-start gap-2">
                     <div>
                         <span class="text-[10px] uppercase tracking-wider font-bold text-emerald-200 block">Nhân sự thực hiện</span>
                         <div id="staffNameDisplay" class="text-base font-black text-white mt-0.5">Đang tải tài khoản...</div>
                     </div>
-                    <span class="text-[10px] font-extrabold px-2.5 py-1 rounded-full bg-white/15 text-amber-300 border border-white/20">
-                        <i class="fa-solid fa-wand-magic-sparkles mr-1"></i> Tự động nhận ca
+                    <span id="sessionStateBadge" class="text-[10px] font-extrabold px-2.5 py-1 rounded-full bg-white/15 text-amber-300 border border-white/20 shrink-0">
+                        <i class="fa-solid fa-right-to-bracket mr-1"></i> Sẵn sàng IN
                     </span>
                 </div>
 
@@ -47,23 +47,26 @@
                 <div class="bg-black/20 rounded-2xl p-4 text-center border border-white/10">
                     <div id="clockTime" class="text-3xl font-black font-mono tracking-wider text-amber-300">--:--:--</div>
                     <div id="clockDate" class="text-xs text-emerald-100 font-medium mt-1">--/--/----</div>
+                    <div id="liveElapsedBanner" class="hidden mt-2 pt-2 border-t border-white/10 text-[11px] text-emerald-200 font-bold">
+                        Đã IN lúc <span id="activeInTimeLabel" class="font-mono text-amber-300">--:--</span> • Đang làm: <span id="activeElapsedLabel" class="font-mono text-white">0g 00p</span>
+                    </div>
                 </div>
 
-                <!-- Ca làm việc tự động nhận diện theo giờ -->
+                <!-- Ca làm việc & Lệnh chấm công kế tiếp -->
                 <div class="grid grid-cols-2 gap-2.5 text-xs">
                     <div class="bg-white/10 rounded-xl p-2.5 border border-white/10">
-                        <span class="text-[10px] text-emerald-200 block">Ca làm việc hiện tại</span>
+                        <span class="text-[10px] text-emerald-200 block">Ca làm việc</span>
                         <strong id="autoShiftDisplay" class="text-sm font-black text-white">Ca Sáng</strong>
                     </div>
                     <div class="bg-white/10 rounded-xl p-2.5 border border-white/10">
-                        <span class="text-[10px] text-emerald-200 block">Loại chấm công</span>
-                        <strong id="autoTypeDisplay" class="text-sm font-black text-amber-300">Vào ca (07:30)</strong>
+                        <span class="text-[10px] text-emerald-200 block">Thao tác tiếp theo</span>
+                        <strong id="autoTypeDisplay" class="text-sm font-black text-amber-300">IN - Vào ca (07:30)</strong>
                     </div>
                 </div>
 
                 <!-- Nút Chấm Công Chính -->
                 <button id="submitCheckBtn" onclick="window.handleCheckInClick()" class="w-full bg-amber-400 hover:bg-amber-300 text-emerald-950 py-4 rounded-2xl font-black text-sm shadow-xl transition flex items-center justify-center gap-2 active:scale-[0.98]">
-                    <i class="fa-solid fa-fingerprint text-lg"></i> XÁC NHẬN CHẤM CÔNG
+                    <i class="fa-solid fa-right-to-bracket text-lg"></i> CHẤM CÔNG VÀO CA (IN)
                 </button>
             </div>
 
@@ -71,9 +74,9 @@
             <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80 space-y-3">
                 <div class="flex justify-between items-center border-b border-slate-100 pb-2">
                     <h2 class="text-xs font-black text-slate-700 uppercase flex items-center gap-1.5">
-                        <i class="fa-solid fa-clock-rotate-left text-emerald-600"></i> Lịch Sử Chấm Công Hôm Nay
+                        <i class="fa-solid fa-clock-rotate-left text-emerald-600"></i> Lịch Sử IN / OUT Hôm Nay
                     </h2>
-                    <span id="todayLogCount" class="text-[10px] font-extrabold bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full">0 lượt</span>
+                    <span id="todayWorkSummaryBadge" class="text-[10px] font-extrabold bg-emerald-50 text-emerald-800 border border-emerald-200 px-2 py-0.5 rounded-full">0g 00p • 0 công</span>
                 </div>
                 <div id="todayHistoryList" class="space-y-2.5">
                     <p class="text-xs text-slate-400 text-center py-4">Đang tải lịch sử...</p>
@@ -89,7 +92,7 @@
                         <h2 class="text-xs font-black text-slate-800 uppercase flex items-center gap-1.5">
                             <i class="fa-solid fa-calendar-check text-emerald-600"></i> Bảng Công Cá Nhân
                         </h2>
-                        <p id="mySheetStaffSub" class="text-[11px] text-slate-500 font-medium mt-0.5">Nhân viên: --</p>
+                        <p id="mySheetStaffSub" class="text-[11px] text-slate-500 font-medium mt-0.5">Chỉ tính công khi đủ cặp IN – OUT hợp lệ</p>
                     </div>
                     <input type="month" id="myTimesheetMonth" onchange="window.loadMyTimesheet()" class="bg-emerald-50 border border-emerald-200 rounded-xl px-2.5 py-1.5 text-xs font-black text-emerald-800 outline-none">
                 </div>
@@ -98,7 +101,8 @@
                 <div class="grid grid-cols-4 gap-2 text-center text-xs">
                     <div class="bg-emerald-50 border border-emerald-200 p-2.5 rounded-xl">
                         <span class="block text-[9px] uppercase font-black text-emerald-700">Tổng Công</span>
-                        <strong id="myTotalWorkDays" class="text-sm font-black text-emerald-800">0</strong>
+                        <strong id="myTotalWorkDays" class="text-sm font-black text-emerald-800">0c</strong>
+                        <span id="myTotalWorkHours" class="block text-[9px] text-emerald-600 font-bold">0 giờ</span>
                     </div>
                     <div class="bg-rose-50 border border-rose-200 p-2.5 rounded-xl">
                         <span class="block text-[9px] uppercase font-black text-rose-700">Đi Trễ</span>
@@ -111,18 +115,18 @@
                         <span id="myEarlyCount" class="block text-[9px] text-orange-500 font-bold">0 lần</span>
                     </div>
                     <div class="bg-amber-50 border border-amber-200 p-2.5 rounded-xl">
-                        <span class="block text-[9px] uppercase font-black text-amber-700">Chờ Duyệt</span>
-                        <strong id="myPendingCount" class="text-sm font-black text-amber-800">0</strong>
-                        <span class="block text-[9px] text-amber-600 font-bold">lượt</span>
+                        <span class="block text-[9px] uppercase font-black text-amber-700">Thiếu OUT</span>
+                        <strong id="myMissingOutCount" class="text-sm font-black text-amber-800">0</strong>
+                        <span class="block text-[9px] text-amber-600 font-bold">ca lẻ</span>
                     </div>
                 </div>
 
                 <!-- Chú thích màu -->
                 <div class="flex flex-wrap items-center justify-between gap-2 text-[10px] text-slate-500 bg-slate-50 px-3 py-2 rounded-xl border border-slate-100">
-                    <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-emerald-500 inline-block"></span> Đủ 1 công</span>
-                    <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-sky-500 inline-block"></span> 0.5 công</span>
+                    <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-emerald-500 inline-block"></span> Đủ IN-OUT (1c)</span>
+                    <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-sky-500 inline-block"></span> 1 ca (0.5c)</span>
                     <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-rose-500 inline-block"></span> Trễ / Sớm</span>
-                    <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-amber-400 inline-block"></span> Chờ duyệt</span>
+                    <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-amber-400 inline-block"></span> Thiếu OUT / Chờ</span>
                 </div>
 
                 <!-- Lịch công 7 cột (T2 -> CN) -->
@@ -164,35 +168,59 @@
                 </div>
 
                 <form id="leaveRequestForm" onsubmit="window.submitLeaveRequest(event)" class="space-y-3 text-xs">
-                    <div class="grid grid-cols-2 gap-2.5">
-                        <div>
-                            <label class="block font-bold text-slate-600 mb-1">Từ ngày <span class="text-rose-600">*</span></label>
-                            <input type="date" id="leaveFromDate" required class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-bold text-slate-800 outline-none focus:ring-2 focus:ring-emerald-600">
-                        </div>
-                        <div>
-                            <label class="block font-bold text-slate-600 mb-1">Đến ngày <span class="text-rose-600">*</span></label>
-                            <input type="date" id="leaveToDate" required class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-bold text-slate-800 outline-none focus:ring-2 focus:ring-emerald-600">
+                    <!-- Mốc Bắt Đầu Nghỉ -->
+                    <div class="bg-slate-50 border border-slate-200/80 p-2.5 rounded-xl space-y-2">
+                        <span class="block text-[10px] font-black uppercase text-emerald-800">1. Bắt đầu nghỉ từ</span>
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label class="block font-bold text-slate-600 mb-1">Từ ngày <span class="text-rose-600">*</span></label>
+                                <input type="date" id="leaveFromDate" onchange="window.recalcLeaveDays()" required class="w-full p-2 bg-white border border-slate-200 rounded-xl font-bold text-slate-800 outline-none focus:ring-2 focus:ring-emerald-600">
+                            </div>
+                            <div>
+                                <label class="block font-bold text-slate-600 mb-1">Buổi bắt đầu</label>
+                                <select id="leaveFromSession" onchange="window.recalcLeaveDays()" class="w-full p-2 bg-white border border-slate-200 rounded-xl font-bold text-slate-800 outline-none focus:ring-2 focus:ring-emerald-600">
+                                    <option value="Sáng">Ca Sáng (07:30)</option>
+                                    <option value="Chiều">Ca Chiều (13:30)</option>
+                                </select>
+                            </div>
                         </div>
                     </div>
 
-                    <div class="grid grid-cols-2 gap-2.5">
-                        <div>
-                            <label class="block font-bold text-slate-600 mb-1">Thời gian nghỉ</label>
-                            <select id="leaveSession" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-bold text-slate-800 outline-none focus:ring-2 focus:ring-emerald-600">
-                                <option value="Cả ngày">Cả ngày (Sáng & Chiều)</option>
-                                <option value="Ca Sáng">Ca Sáng (07:30 - 11:30)</option>
-                                <option value="Ca Chiều">Ca Chiều (13:30 - 17:30)</option>
-                            </select>
+                    <!-- Mốc Kết Thúc Nghỉ -->
+                    <div class="bg-slate-50 border border-slate-200/80 p-2.5 rounded-xl space-y-2">
+                        <span class="block text-[10px] font-black uppercase text-emerald-800">2. Nghỉ đến hết</span>
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label class="block font-bold text-slate-600 mb-1">Đến ngày <span class="text-rose-600">*</span></label>
+                                <input type="date" id="leaveToDate" onchange="window.recalcLeaveDays()" required class="w-full p-2 bg-white border border-slate-200 rounded-xl font-bold text-slate-800 outline-none focus:ring-2 focus:ring-emerald-600">
+                            </div>
+                            <div>
+                                <label class="block font-bold text-slate-600 mb-1">Buổi kết thúc</label>
+                                <select id="leaveToSession" onchange="window.recalcLeaveDays()" class="w-full p-2 bg-white border border-slate-200 rounded-xl font-bold text-slate-800 outline-none focus:ring-2 focus:ring-emerald-600">
+                                    <option value="Chiều" selected>Hết Ca Chiều (17:30)</option>
+                                    <option value="Sáng">Hết Ca Sáng (11:30)</option>
+                                </select>
+                            </div>
                         </div>
+                    </div>
+
+                    <!-- Thẻ Tự Động Tính Tổng Số Ngày Nghỉ -->
+                    <div id="leaveSummaryBanner" class="bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2.5 flex justify-between items-center">
                         <div>
-                            <label class="block font-bold text-slate-600 mb-1">Loại nghỉ phép</label>
-                            <select id="leaveType" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-bold text-slate-800 outline-none focus:ring-2 focus:ring-emerald-600">
-                                <option value="Nghỉ phép năm">Nghỉ phép năm</option>
-                                <option value="Nghỉ việc riêng">Nghỉ việc riêng</option>
-                                <option value="Nghỉ ốm / Khám bệnh">Nghỉ ốm / Khám bệnh</option>
-                                <option value="Nghỉ không lương">Nghỉ không lương</option>
-                            </select>
+                            <span class="text-[10px] font-bold text-emerald-700 uppercase block">Tổng thời gian xin nghỉ</span>
+                            <span id="leaveRangePreview" class="text-[11px] font-bold text-slate-700">Sáng 12/12 → Hết Chiều 12/12</span>
                         </div>
+                        <span id="leaveTotalDaysBadge" class="bg-emerald-700 text-white px-3 py-1 rounded-full text-xs font-black shrink-0">1 ngày</span>
+                    </div>
+
+                    <div>
+                        <label class="block font-bold text-slate-600 mb-1">Loại nghỉ phép</label>
+                        <select id="leaveType" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-bold text-slate-800 outline-none focus:ring-2 focus:ring-emerald-600">
+                            <option value="Nghỉ phép năm">Nghỉ phép năm</option>
+                            <option value="Nghỉ việc riêng">Nghỉ việc riêng</option>
+                            <option value="Nghỉ ốm / Khám bệnh">Nghỉ ốm / Khám bệnh</option>
+                            <option value="Nghỉ không lương">Nghỉ không lương</option>
+                        </select>
                     </div>
 
                     <div>
@@ -272,9 +300,7 @@
                     </div>
 
                     <div class="relative bg-slate-900 rounded-2xl overflow-hidden aspect-[4/3] border border-slate-300 flex items-center justify-center">
-                        <!-- Luồng video trực tiếp từ camera -->
                         <video id="liveCameraVideo" autoplay playsinline muted class="w-full h-full object-cover"></video>
-                        <!-- Ảnh sau khi bấm chụp -->
                         <img id="capturedPhotoImg" src="" alt="Ảnh đã chụp" class="hidden w-full h-full object-cover">
                         
                         <div id="cameraErrorOverlay" class="hidden absolute inset-0 bg-slate-900/90 text-white p-4 flex flex-col items-center justify-center text-center gap-2">
@@ -340,7 +366,6 @@
             window.location.replace('adminmobile.html');
         } else {
             document.getElementById('staffNameDisplay').textContent = `${loggedUser.name}${loggedUser.role ? ' • ' + loggedUser.role : ''}`;
-            document.getElementById('mySheetStaffSub').textContent = `Nhân viên: ${loggedUser.name}`;
         }
 
         // Cấu hình tọa độ công ty mặc định (tự đồng bộ từ Firebase settings/companyLocation)
@@ -360,12 +385,12 @@
         let latestGps = null;
         let allTodayLogs = {};
         let currentStream = null;
-        let facingMode = "environment"; // Mặc định camera sau
+        let facingMode = "environment";
         let capturedPhotoBase64 = "";
         let pendingOutsideCheckData = null;
         let myMonthRawLogs = {};
 
-        // 2. Thời gian thực & Tự động nhận diện ca (07:30-11:30 & 13:30-17:30)
+        // 2. Thời gian thực
         function getVNNow() {
             const now = new Date();
             return new Date(now.toLocaleString("en-US", { timeZone: "Asia/Ho_Chi_Minh" }));
@@ -381,18 +406,148 @@
         document.getElementById('leaveFromDate').value = todayStr;
         document.getElementById('leaveToDate').value = todayStr;
 
-        function detectCurrentShiftAndType(vnDate) {
+        function formatDuration(mins) {
+            const m = Math.max(0, Math.round(mins || 0));
+            const h = Math.floor(m / 60);
+            const rem = m % 60;
+            return `${h}g ${String(rem).padStart(2, '0')}p`;
+        }
+
+        // 3. Phân tích trạng thái phiên IN -> OUT hiện tại trong ngày của nhân viên
+        function getUserTodayLogsSorted() {
+            if (!loggedUser) return [];
+            return Object.entries(allTodayLogs)
+                .filter(([, item]) => item.staffName === loggedUser.name)
+                .map(([id, item]) => ({ id, ...item }))
+                .sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
+        }
+
+        // Trả về lượt IN đang mở (chưa có OUT đi kèm) nếu có
+        function getOpenInLog(userLogs) {
+            let openIn = null;
+            for (const log of userLogs) {
+                if (log.approvalStatus === 'Từ chối') continue;
+                const isIn = log.action === 'IN' || log.checkType === 'Vào ca';
+                const isOut = log.action === 'OUT' || log.checkType === 'Tan ca';
+                if (isIn) {
+                    openIn = log;
+                } else if (isOut && openIn) {
+                    openIn = null;
+                }
+            }
+            return openIn;
+        }
+
+        // Ghép cặp IN - OUT trong 1 ngày để tính giờ công (OUT - IN) và số công
+        function pairDayLogs(userLogs) {
+            const sorted = [...userLogs].sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
+            const pairs = [];
+            let pendingIn = null;
+
+            for (const log of sorted) {
+                const isIn = log.action === 'IN' || log.checkType === 'Vào ca';
+                const isOut = log.action === 'OUT' || log.checkType === 'Tan ca';
+
+                if (isIn) {
+                    // Nếu có IN trước đó chưa OUT thì đẩy vào danh sách là phiên thiếu OUT
+                    if (pendingIn) {
+                        pairs.push({ inLog: pendingIn, outLog: null, workMinutes: 0, isCompleteValid: false });
+                    }
+                    pendingIn = log;
+                } else if (isOut) {
+                    if (pendingIn) {
+                        const diffMins = (log.workMinutes !== undefined && log.workMinutes !== null)
+                            ? Number(log.workMinutes)
+                            : Math.max(0, Math.round(((log.timestamp || 0) - (pendingIn.timestamp || 0)) / 60000));
+                        const bothValid = pendingIn.approvalStatus === 'Hợp lệ' && log.approvalStatus === 'Hợp lệ';
+                        pairs.push({
+                            inLog: pendingIn,
+                            outLog: log,
+                            workMinutes: diffMins,
+                            isCompleteValid: bothValid
+                        });
+                        pendingIn = null;
+                    } else {
+                        // OUT lẻ không có IN trước đó -> không hợp lệ tính công
+                        pairs.push({ inLog: null, outLog: log, workMinutes: 0, isCompleteValid: false });
+                    }
+                }
+            }
+
+            if (pendingIn) {
+                pairs.push({ inLog: pendingIn, outLog: null, workMinutes: 0, isCompleteValid: false });
+            }
+
+            return pairs;
+        }
+
+        // Quy đổi các cặp IN-OUT hợp lệ trong 1 ngày ra tổng phút làm việc & ngày công
+        function calculateDayCreditFromPairs(pairs) {
+            let validMinutes = 0;
+            let validPairsCount = 0;
+            let missingOutCount = 0;
+            let hasPending = false;
+
+            for (const p of pairs) {
+                if (p.inLog && p.inLog.approvalStatus === 'Chờ duyệt') hasPending = true;
+                if (p.outLog && p.outLog.approvalStatus === 'Chờ duyệt') hasPending = true;
+
+                if (p.inLog && !p.outLog && p.inLog.approvalStatus !== 'Từ chối') {
+                    missingOutCount++;
+                }
+
+                if (p.isCompleteValid) {
+                    validMinutes += p.workMinutes;
+                    validPairsCount++;
+                }
+            }
+
+            // Chỉ khi có đủ cặp IN-OUT hợp lệ mới tính công:
+            // Mỗi cặp IN-OUT hợp lệ tính theo tỷ lệ ca chuẩn 4 tiếng (240 phút = 0.5 công), tối đa 0.5 công/ca và 1.0 công/ngày
+            let dayCredit = 0;
+            for (const p of pairs) {
+                if (!p.isCompleteValid) continue;
+                // Nếu làm >= 210 phút (3.5 tiếng, đã trừ châm chước đầu/cuối ca) thì tính trọn 0.5 công cho ca đó, ngược lại tính tỷ lệ làm tròn 2 chữ số
+                const shiftCredit = p.workMinutes >= 210
+                    ? 0.5
+                    : Math.min(0.5, Math.round((p.workMinutes / 240) * 0.5 * 100) / 100);
+                dayCredit += shiftCredit;
+            }
+            dayCredit = Math.min(1, Math.round(dayCredit * 100) / 100);
+
+            return { validMinutes, validPairsCount, missingOutCount, hasPending, dayCredit };
+        }
+
+        // Xác định thông tin ca & thao tác tiếp theo (IN hay OUT)
+        function getNextActionInfo(vnDate) {
+            const userLogs = getUserTodayLogsSorted();
+            const openIn = getOpenInLog(userLogs);
             const totalMin = vnDate.getHours() * 60 + vnDate.getMinutes();
-            if (totalMin < 10 * 60) {
-                return { shift: "Sáng", checkType: "Vào ca", standardLabel: "07:30", targetMins: 7 * 60 + 30 };
+
+            if (!openIn) {
+                // Chưa có IN đang mở -> Bắt buộc chấm IN
+                const isMorning = totalMin < 12 * 60 + 30;
+                return {
+                    action: "IN",
+                    checkType: "Vào ca",
+                    shift: isMorning ? "Sáng" : "Chiều",
+                    standardLabel: isMorning ? "07:30" : "13:30",
+                    targetMins: isMorning ? (7 * 60 + 30) : (13 * 60 + 30),
+                    openIn: null
+                };
+            } else {
+                // Đã có IN -> Bắt buộc chấm OUT để chốt ca của lượt IN đó
+                const shift = openIn.shift || (totalMin < 13 * 60 ? "Sáng" : "Chiều");
+                const isMorning = shift === "Sáng";
+                return {
+                    action: "OUT",
+                    checkType: "Tan ca",
+                    shift,
+                    standardLabel: isMorning ? "11:30" : "17:30",
+                    targetMins: isMorning ? (11 * 60 + 30) : (17 * 60 + 30),
+                    openIn
+                };
             }
-            if (totalMin < 12 * 60 + 30) {
-                return { shift: "Sáng", checkType: "Tan ca", standardLabel: "11:30", targetMins: 11 * 60 + 30 };
-            }
-            if (totalMin < 15 * 60 + 30) {
-                return { shift: "Chiều", checkType: "Vào ca", standardLabel: "13:30", targetMins: 13 * 60 + 30 };
-            }
-            return { shift: "Chiều", checkType: "Tan ca", standardLabel: "17:30", targetMins: 17 * 60 + 30 };
         }
 
         function updateClockAndAutoShift() {
@@ -406,19 +561,46 @@
             document.getElementById('clockTime').textContent = `${hh}:${mm}:${ss}`;
             document.getElementById('clockDate').textContent = `${dd}/${mo}/${vn.getFullYear()}`;
 
-            const auto = detectCurrentShiftAndType(vn);
-            document.getElementById('autoShiftDisplay').textContent = `Ca ${auto.shift}`;
-            document.getElementById('autoTypeDisplay').textContent = `${auto.checkType} (${auto.standardLabel})`;
+            const next = getNextActionInfo(vn);
+            const btn = document.getElementById('submitCheckBtn');
+            const badge = document.getElementById('sessionStateBadge');
+            const elapsedBanner = document.getElementById('liveElapsedBanner');
+
+            document.getElementById('autoShiftDisplay').textContent = `Ca ${next.shift}`;
+
+            if (next.action === "IN") {
+                document.getElementById('autoTypeDisplay').textContent = `IN • Vào ca (${next.standardLabel})`;
+                badge.innerHTML = `<i class="fa-solid fa-right-to-bracket mr-1"></i> Chờ chấm IN`;
+                badge.className = "text-[10px] font-extrabold px-2.5 py-1 rounded-full bg-white/15 text-amber-300 border border-white/20 shrink-0";
+                elapsedBanner.classList.add('hidden');
+
+                if (!btn.disabled) {
+                    btn.className = "w-full bg-amber-400 hover:bg-amber-300 text-emerald-950 py-4 rounded-2xl font-black text-sm shadow-xl transition flex items-center justify-center gap-2 active:scale-[0.98]";
+                    btn.innerHTML = `<i class="fa-solid fa-right-to-bracket text-lg"></i> CHẤM CÔNG VÀO CA (IN)`;
+                }
+            } else {
+                document.getElementById('autoTypeDisplay').textContent = `OUT • Tan ca (${next.standardLabel})`;
+                badge.innerHTML = `<i class="fa-solid fa-circle-dot mr-1 animate-pulse"></i> Đang trong ca`;
+                badge.className = "text-[10px] font-extrabold px-2.5 py-1 rounded-full bg-emerald-400/25 text-emerald-200 border border-emerald-300/30 shrink-0";
+
+                const elapsedMins = Math.max(0, Math.floor((Date.now() - (next.openIn.timestamp || Date.now())) / 60000));
+                document.getElementById('activeInTimeLabel').textContent = next.openIn.time || '--:--';
+                document.getElementById('activeElapsedLabel').textContent = formatDuration(elapsedMins);
+                elapsedBanner.classList.remove('hidden');
+
+                if (!btn.disabled) {
+                    btn.className = "w-full bg-emerald-400 hover:bg-emerald-300 text-emerald-950 py-4 rounded-2xl font-black text-sm shadow-xl transition flex items-center justify-center gap-2 active:scale-[0.98]";
+                    btn.innerHTML = `<i class="fa-solid fa-right-from-bracket text-lg"></i> CHẤM CÔNG TAN CA (OUT)`;
+                }
+            }
         }
         setInterval(updateClockAndAutoShift, 1000);
         updateClockAndAutoShift();
 
-        // 3. Tự động theo dõi GPS ngầm liên tục + lấy GPS tươi khi bấm nút
+        // 4. Theo dõi GPS
         if (navigator.geolocation) {
             navigator.geolocation.watchPosition(
-                (pos) => {
-                    latestGps = { lat: pos.coords.latitude, lng: pos.coords.longitude };
-                },
+                (pos) => { latestGps = { lat: pos.coords.latitude, lng: pos.coords.longitude }; },
                 () => {},
                 { enableHighAccuracy: true, maximumAge: 10000, timeout: 15000 }
             );
@@ -454,11 +636,11 @@
             return Math.round(R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
         }
 
-        function evaluateTimeStatus(autoShiftObj, vnDate) {
+        function evaluateTimeStatus(nextObj, vnDate) {
             const curMins = vnDate.getHours() * 60 + vnDate.getMinutes();
-            const diff = curMins - autoShiftObj.targetMins;
+            const diff = curMins - nextObj.targetMins;
 
-            if (autoShiftObj.checkType === "Vào ca") {
+            if (nextObj.action === "IN") {
                 if (diff > 0) return { label: `Đi trễ ${diff} phút`, minutesDiff: diff };
                 return { label: "Đúng giờ", minutesDiff: 0 };
             } else {
@@ -467,7 +649,7 @@
             }
         }
 
-        // 4. Xử lý khi bấm nút Xác Nhận Chấm Công
+        // 5. Xử lý khi bấm nút Chấm Công IN / OUT
         window.handleCheckInClick = async () => {
             const btn = document.getElementById('submitCheckBtn');
             btn.disabled = true;
@@ -479,18 +661,29 @@
                 const isInside = distance <= Number(companyConfig.radius || 100);
 
                 const vn = getVNNow();
+                const nowTs = Date.now();
                 const dateStr = getTodayStrVN();
                 const timeStr = `${String(vn.getHours()).padStart(2, '0')}:${String(vn.getMinutes()).padStart(2, '0')}:${String(vn.getSeconds()).padStart(2, '0')}`;
-                const autoShift = detectCurrentShiftAndType(vn);
-                const timeEval = evaluateTimeStatus(autoShift, vn);
+                const next = getNextActionInfo(vn);
 
-                const isDuplicate = Object.values(allTodayLogs).some(
-                    log => log.staffName === loggedUser.name && log.shift === autoShift.shift && log.checkType === autoShift.checkType
-                );
-                if (isDuplicate) {
-                    if (!confirm(`Bạn đã chấm "${autoShift.checkType} - Ca ${autoShift.shift}" hôm nay rồi. Vẫn tiếp tục ghi nhận?`)) {
-                        return;
-                    }
+                // Ràng buộc: Nếu đang ở chế độ OUT nhưng không tìm thấy bản ghi IN mở -> chặn tuyệt đối
+                if (next.action === "OUT" && !next.openIn) {
+                    throw new Error("Bạn chưa chấm công IN nên không thể chấm OUT!");
+                }
+
+                const timeEval = evaluateTimeStatus(next, vn);
+
+                // Tính thời gian làm việc thực tế (OUT - IN) nếu đang chấm OUT
+                let workMinutes = 0;
+                let workHours = 0;
+                let pairedInId = "";
+                let pairedInTime = "";
+
+                if (next.action === "OUT" && next.openIn) {
+                    workMinutes = Math.max(0, Math.round((nowTs - (next.openIn.timestamp || nowTs)) / 60000));
+                    workHours = Math.round((workMinutes / 60) * 100) / 100;
+                    pairedInId = next.openIn.id || "";
+                    pairedInTime = next.openIn.time || "";
                 }
 
                 const baseRecord = {
@@ -498,11 +691,16 @@
                     username: loggedUser.username || "",
                     date: dateStr,
                     time: timeStr,
-                    timestamp: Date.now(),
-                    shift: autoShift.shift,
-                    checkType: autoShift.checkType,
+                    timestamp: nowTs,
+                    action: next.action,          // "IN" hoặc "OUT"
+                    shift: next.shift,
+                    checkType: next.checkType,    // "Vào ca" hoặc "Tan ca"
                     timeStatus: timeEval.label,
                     minutesDiff: timeEval.minutesDiff,
+                    pairedInId,
+                    pairedInTime,
+                    workMinutes,
+                    workHours,
                     isInsideCompany: isInside,
                     distanceMeters: distance,
                     gps: `${gps.lat},${gps.lng}`
@@ -516,7 +714,11 @@
                         approvalStatus: "Hợp lệ",
                         adminNote: ""
                     });
-                    alert(`Chấm công ${autoShift.checkType} (Ca ${autoShift.shift}) thành công lúc ${timeStr}!`);
+                    if (next.action === "IN") {
+                        alert(`Đã chấm công IN (${next.shift}) thành công lúc ${timeStr}!`);
+                    } else {
+                        alert(`Đã chấm công OUT (${next.shift}) lúc ${timeStr}!\nTổng thời gian ca này: ${formatDuration(workMinutes)} (${workHours} giờ).`);
+                    }
                 } else {
                     pendingOutsideCheckData = baseRecord;
                     alert(`Cảnh báo: Bạn đang ở ngoài vị trí công ty (cách ${distance}m). Vui lòng chụp ảnh trực tiếp và nhập lý do để Quản lý duyệt!`);
@@ -527,11 +729,11 @@
                 alert(err.message);
             } finally {
                 btn.disabled = false;
-                btn.innerHTML = `<i class="fa-solid fa-fingerprint text-lg"></i> XÁC NHẬN CHẤM CÔNG`;
+                updateClockAndAutoShift();
             }
         };
 
-        // 5. Điều khiển Camera Trực Tiếp trong Popup (Chặn tuyệt đối chọn từ Album)
+        // 6. Điều khiển Camera Trực Tiếp trong Popup
         window.openOutsideModal = (distance) => {
             capturedPhotoBase64 = "";
             document.getElementById('outsideReason').value = "";
@@ -580,9 +782,7 @@
 
         window.switchCameraFacing = () => {
             facingMode = facingMode === "environment" ? "user" : "environment";
-            if (!capturedPhotoBase64) {
-                window.startDirectCamera();
-            }
+            if (!capturedPhotoBase64) window.startDirectCamera();
         };
 
         window.captureDirectPhoto = () => {
@@ -607,7 +807,8 @@
             ctx.font = "bold 12px sans-serif";
             const vn = getVNNow();
             const gpsStr = pendingOutsideCheckData ? pendingOutsideCheckData.gps : "";
-            const stamp = `${vn.toLocaleTimeString('vi-VN')} ${vn.toLocaleDateString('vi-VN')} | GPS: ${gpsStr}`;
+            const act = pendingOutsideCheckData ? pendingOutsideCheckData.action : "";
+            const stamp = `[${act}] ${vn.toLocaleTimeString('vi-VN')} ${vn.toLocaleDateString('vi-VN')} | GPS: ${gpsStr}`;
             ctx.fillText(stamp, 10, canvas.height - 10);
 
             capturedPhotoBase64 = canvas.toDataURL('image/jpeg', 0.75);
@@ -630,7 +831,7 @@
             window.startDirectCamera();
         };
 
-        // 6. Gửi yêu cầu duyệt chấm công ngoài vị trí
+        // 7. Gửi yêu cầu duyệt chấm công ngoài vị trí
         window.submitOutsideAttendance = async () => {
             if (!pendingOutsideCheckData) return;
             const reason = document.getElementById('outsideReason').value.trim();
@@ -658,7 +859,7 @@
                     adminNote: ""
                 });
 
-                alert(`Đã gửi chấm công ${pendingOutsideCheckData.checkType} (Ca ${pendingOutsideCheckData.shift}) lúc ${pendingOutsideCheckData.time}. Đang chờ Quản lý phê duyệt!`);
+                alert(`Đã gửi chấm công ${pendingOutsideCheckData.action} (Ca ${pendingOutsideCheckData.shift}) lúc ${pendingOutsideCheckData.time}. Đang chờ Quản lý phê duyệt!`);
                 window.closeOutsideModal();
             } catch (err) {
                 alert("Lỗi khi gửi dữ liệu: " + err.message);
@@ -668,66 +869,93 @@
             }
         };
 
-        // 7. Lịch sử chấm công trong ngày của tài khoản đang đăng nhập
+        // 8. Lịch sử IN / OUT trong ngày của tài khoản đang đăng nhập
         onValue(ref(db, `attendanceLogs/${todayStr}`), (snap) => {
             allTodayLogs = snap.exists() ? snap.val() : {};
+            updateClockAndAutoShift();
             renderTodayHistory();
         });
 
         function renderTodayHistory() {
             const container = document.getElementById('todayHistoryList');
-            const badge = document.getElementById('todayLogCount');
+            const summaryBadge = document.getElementById('todayWorkSummaryBadge');
 
-            const logs = Object.values(allTodayLogs)
-                .filter(item => loggedUser && item.staffName === loggedUser.name)
-                .sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+            const userLogs = getUserTodayLogsSorted();
+            const pairs = pairDayLogs(userLogs);
+            const dayCalc = calculateDayCreditFromPairs(pairs);
 
-            badge.textContent = `${logs.length} lượt`;
+            summaryBadge.textContent = `${formatDuration(dayCalc.validMinutes)} • ${dayCalc.dayCredit} công`;
 
-            if (logs.length === 0) {
-                container.innerHTML = '<p class="text-xs text-slate-400 text-center py-4">Bạn chưa có lượt chấm công nào hôm nay.</p>';
+            if (pairs.length === 0) {
+                container.innerHTML = '<p class="text-xs text-slate-400 text-center py-4">Bạn chưa có lượt chấm công IN nào hôm nay.</p>';
                 return;
             }
 
-            container.innerHTML = logs.map(item => {
-                let statusBadge = `<span class="bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full text-[10px] font-black"><i class="fa-solid fa-check"></i> Hợp lệ</span>`;
-                if (item.approvalStatus === "Chờ duyệt") {
-                    statusBadge = `<span class="bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full text-[10px] font-black animate-pulse"><i class="fa-solid fa-clock"></i> Chờ duyệt</span>`;
-                } else if (item.approvalStatus === "Từ chối") {
-                    statusBadge = `<span class="bg-rose-100 text-rose-800 px-2 py-0.5 rounded-full text-[10px] font-black"><i class="fa-solid fa-xmark"></i> Từ chối</span>`;
-                }
+            const renderBadge = (status) => {
+                if (status === "Chờ duyệt") return `<span class="bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full text-[10px] font-black">Chờ duyệt</span>`;
+                if (status === "Từ chối") return `<span class="bg-rose-100 text-rose-800 px-2 py-0.5 rounded-full text-[10px] font-black">Từ chối</span>`;
+                return `<span class="bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full text-[10px] font-black">Hợp lệ</span>`;
+            };
 
-                const timeColor = item.timeStatus === "Đúng giờ" ? "text-emerald-600" : "text-rose-600";
+            container.innerHTML = [...pairs].reverse().map(p => {
+                const shiftName = (p.inLog && p.inLog.shift) || (p.outLog && p.outLog.shift) || "";
+                const hasBoth = p.inLog && p.outLog;
+
+                const headerStatus = hasBoth
+                    ? (p.isCompleteValid
+                        ? `<span class="bg-emerald-600 text-white px-2.5 py-0.5 rounded-full text-[10px] font-black">Đủ IN–OUT • ${formatDuration(p.workMinutes)}</span>`
+                        : `<span class="bg-amber-100 text-amber-900 px-2.5 py-0.5 rounded-full text-[10px] font-black">Chờ duyệt đủ cặp</span>`)
+                    : `<span class="bg-amber-100 text-amber-800 px-2.5 py-0.5 rounded-full text-[10px] font-black animate-pulse">Chưa chấm OUT (0 công)</span>`;
 
                 return `
-                    <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-3 text-xs space-y-1.5">
-                        <div class="flex justify-between items-center">
-                            <span class="font-black text-emerald-800">${item.checkType} • Ca ${item.shift}</span>
-                            ${statusBadge}
+                    <div class="bg-slate-50 border border-slate-200/90 rounded-2xl p-3 text-xs space-y-2">
+                        <div class="flex justify-between items-center border-b border-slate-200/70 pb-1.5">
+                            <span class="font-black text-emerald-900">Ca ${shiftName}</span>
+                            ${headerStatus}
                         </div>
-                        <div class="flex justify-between text-[11px] text-slate-500">
-                            <span>Giờ chấm: <strong class="text-slate-800 font-mono">${item.time}</strong> (<span class="${timeColor} font-bold">${item.timeStatus}</span>)</span>
-                            <span>${item.isInsideCompany ? 'Tại Cty' : `Ngoài Cty (${item.distanceMeters}m)`}</span>
-                        </div>
-                        ${item.reason ? `<div class="text-[11px] text-amber-900 bg-amber-50 p-2 rounded-lg border border-amber-200"><strong>Lý do:</strong> ${item.reason}</div>` : ''}
-                        ${item.adminNote ? `<div class="text-[11px] text-slate-600 italic">💬 Quản lý: ${item.adminNote}</div>` : ''}
+
+                        ${p.inLog ? `
+                            <div class="flex justify-between items-center text-[11px]">
+                                <div>
+                                    <span class="inline-block w-9 font-black text-amber-700">IN:</span>
+                                    <strong class="font-mono text-slate-900">${p.inLog.time}</strong>
+                                    <span class="ml-1 ${p.inLog.timeStatus === 'Đúng giờ' ? 'text-emerald-600' : 'text-rose-600 font-bold'}">(${p.inLog.timeStatus})</span>
+                                </div>
+                                ${renderBadge(p.inLog.approvalStatus)}
+                            </div>
+                        ` : ''}
+
+                        ${p.outLog ? `
+                            <div class="flex justify-between items-center text-[11px]">
+                                <div>
+                                    <span class="inline-block w-9 font-black text-emerald-700">OUT:</span>
+                                    <strong class="font-mono text-slate-900">${p.outLog.time}</strong>
+                                    <span class="ml-1 ${p.outLog.timeStatus === 'Đúng giờ' ? 'text-emerald-600' : 'text-rose-600 font-bold'}">(${p.outLog.timeStatus})</span>
+                                </div>
+                                ${renderBadge(p.outLog.approvalStatus)}
+                            </div>
+                        ` : `
+                            <div class="text-[11px] text-amber-700 italic">
+                                <span class="inline-block w-9 font-black">OUT:</span> Chưa chốt tan ca (bấm nút chấm công khi về để tính giờ công)
+                            </div>
+                        `}
                     </div>
                 `;
             }).join('');
         }
 
-        // ================= 8. TAB BẢNG CÔNG CÁ NHÂN THEO KỲ =================
+        // ================= 9. TAB BẢNG CÔNG CÁ NHÂN THEO KỲ (CHỈ TÍNH KHI ĐỦ IN-OUT) =================
         function parseLateEarlyMinutes(rec) {
-            let lateMins = 0;
-            let earlyMins = 0;
+            let lateMins = 0, earlyMins = 0;
             if (rec.timeStatus && rec.timeStatus !== 'Đúng giờ') {
                 let mins = Number(rec.minutesDiff) || 0;
                 if (!mins) {
                     const m = rec.timeStatus.match(/(\d+)/);
                     if (m) mins = parseInt(m[1], 10);
                 }
-                if (rec.timeStatus.includes('Đi trễ') || rec.checkType === 'Vào ca') lateMins = mins;
-                else if (rec.timeStatus.includes('Về sớm') || rec.checkType === 'Tan ca') earlyMins = mins;
+                const isIn = rec.action === 'IN' || rec.checkType === 'Vào ca';
+                if (rec.timeStatus.includes('Đi trễ') || isIn) lateMins = mins;
+                else earlyMins = mins;
             }
             return { lateMins, earlyMins };
         }
@@ -755,13 +983,13 @@
             const year = parseInt(yearStr, 10);
             const month = parseInt(monStr, 10);
             const daysInMonth = new Date(year, month, 0).getDate();
-            const firstDayJS = new Date(year, month - 1, 1).getDay();
-            const startOffset = (firstDayJS + 6) % 7;
+            const startOffset = (new Date(year, month - 1, 1).getDay() + 6) % 7;
 
             let totalWorkDays = 0;
+            let totalValidMinutes = 0;
             let totalLateMins = 0, totalLateCount = 0;
             let totalEarlyMins = 0, totalEarlyCount = 0;
-            let totalPendingCount = 0;
+            let totalMissingOutCount = 0;
             let cellsHtml = '';
 
             for (let i = 0; i < startOffset; i++) {
@@ -771,20 +999,16 @@
             for (let day = 1; day <= daysInMonth; day++) {
                 const dateKey = `${monthVal}-${String(day).padStart(2, '0')}`;
                 const records = myMonthRawLogs[dateKey] || [];
+                const pairs = pairDayLogs(records);
+                const dayCalc = calculateDayCreditFromPairs(pairs);
 
-                const validSet = new Set();
-                let dayLateMins = 0;
-                let dayEarlyMins = 0;
-                let hasPending = false;
+                totalWorkDays += dayCalc.dayCredit;
+                totalValidMinutes += dayCalc.validMinutes;
+                totalMissingOutCount += dayCalc.missingOutCount;
 
+                let dayLateMins = 0, dayEarlyMins = 0;
                 records.forEach(rec => {
-                    if (rec.approvalStatus === 'Chờ duyệt') {
-                        hasPending = true;
-                        totalPendingCount++;
-                    }
                     if (rec.approvalStatus !== 'Hợp lệ') return;
-
-                    validSet.add(`${rec.shift}_${rec.checkType}`);
                     const { lateMins, earlyMins } = parseLateEarlyMinutes(rec);
                     if (lateMins > 0) {
                         dayLateMins += lateMins;
@@ -798,66 +1022,60 @@
                     }
                 });
 
-                let dayCredit = 0;
-                if (validSet.has('Sáng_Vào ca') && validSet.has('Sáng_Tan ca')) dayCredit += 0.5;
-                else if (validSet.has('Sáng_Vào ca') || validSet.has('Sáng_Tan ca')) dayCredit += 0.25;
-
-                if (validSet.has('Chiều_Vào ca') && validSet.has('Chiều_Tan ca')) dayCredit += 0.5;
-                else if (validSet.has('Chiều_Vào ca') || validSet.has('Chiều_Tan ca')) dayCredit += 0.25;
-
-                totalWorkDays += dayCredit;
-
                 const dayViolation = dayLateMins + dayEarlyMins;
                 const isToday = dateKey === todayStr;
 
                 let cellBg = 'bg-white border-slate-200/80 text-slate-700';
                 let creditBadge = '';
 
-                if (hasPending) {
+                if (dayCalc.missingOutCount > 0 || dayCalc.hasPending) {
                     cellBg = 'bg-amber-50 border-amber-400 text-amber-950';
-                    creditBadge = `<span class="text-[9px] font-black px-1 rounded bg-amber-400 text-amber-950">Chờ</span>`;
-                } else if (dayCredit > 0 && dayViolation > 0) {
+                    creditBadge = dayCalc.dayCredit > 0
+                        ? `<span class="text-[9px] font-black px-1 rounded bg-amber-500 text-white">${dayCalc.dayCredit}c</span>`
+                        : `<span class="text-[9px] font-black px-1 rounded bg-amber-400 text-amber-950">Thiếu</span>`;
+                } else if (dayCalc.dayCredit > 0 && dayViolation > 0) {
                     cellBg = 'bg-rose-50/80 border-rose-300 text-rose-900';
-                    creditBadge = `<span class="text-[9px] font-black px-1 rounded bg-rose-600 text-white">${dayCredit}c</span>`;
-                } else if (dayCredit >= 1) {
+                    creditBadge = `<span class="text-[9px] font-black px-1 rounded bg-rose-600 text-white">${dayCalc.dayCredit}c</span>`;
+                } else if (dayCalc.dayCredit >= 1) {
                     cellBg = 'bg-emerald-50 border-emerald-300 text-emerald-950';
                     creditBadge = `<span class="text-[9px] font-black px-1 rounded bg-emerald-600 text-white">1c</span>`;
-                } else if (dayCredit > 0) {
+                } else if (dayCalc.dayCredit > 0) {
                     cellBg = 'bg-sky-50 border-sky-300 text-sky-950';
-                    creditBadge = `<span class="text-[9px] font-black px-1 rounded bg-sky-600 text-white">${dayCredit}c</span>`;
+                    creditBadge = `<span class="text-[9px] font-black px-1 rounded bg-sky-600 text-white">${dayCalc.dayCredit}c</span>`;
                 }
 
-                const todayRing = isToday ? 'ring-2 ring-emerald-600' : '';
-                const hasMorning = validSet.has('Sáng_Vào ca') || validSet.has('Sáng_Tan ca');
-                const hasAfternoon = validSet.has('Chiều_Vào ca') || validSet.has('Chiều_Tan ca');
+                const dayHoursStr = dayCalc.validMinutes > 0
+                    ? `${Math.round((dayCalc.validMinutes / 60) * 10) / 10}g`
+                    : '';
 
                 cellsHtml += `
-                    <button type="button" onclick="window.showMyDayDetail('${dateKey}')" class="h-16 p-1.5 rounded-xl border ${cellBg} ${todayRing} flex flex-col justify-between items-stretch text-left transition active:scale-95">
+                    <button type="button" onclick="window.showMyDayDetail('${dateKey}')" class="h-16 p-1.5 rounded-xl border ${cellBg} ${isToday ? 'ring-2 ring-emerald-600' : ''} flex flex-col justify-between items-stretch text-left transition active:scale-95">
                         <div class="flex justify-between items-center w-full">
                             <span class="text-[11px] font-black leading-none">${day}</span>
                             ${creditBadge}
                         </div>
                         <div class="w-full space-y-0.5">
+                            ${dayHoursStr ? `<div class="text-[9px] font-extrabold text-emerald-800 leading-none">${dayHoursStr}</div>` : ''}
                             ${dayViolation > 0
-                                ? `<div class="text-[9px] font-black text-rose-600 leading-none truncate">-${dayViolation}p</div>`
-                                : (dayCredit > 0 ? `<div class="text-[8px] font-bold text-emerald-700 leading-none">Đúng giờ</div>` : '')
+                                ? `<div class="text-[8px] font-black text-rose-600 leading-none truncate">-${dayViolation}p</div>`
+                                : (dayCalc.missingOutCount > 0 ? `<div class="text-[8px] font-bold text-amber-700 leading-none truncate">Thiếu OUT</div>` : '')
                             }
-                            <div class="flex gap-0.5 pt-0.5">
-                                <span class="h-1 flex-1 rounded-full ${hasMorning ? 'bg-emerald-500' : 'bg-slate-200'}"></span>
-                                <span class="h-1 flex-1 rounded-full ${hasAfternoon ? 'bg-emerald-500' : 'bg-slate-200'}"></span>
-                            </div>
                         </div>
                     </button>
                 `;
             }
 
+            totalWorkDays = Math.round(totalWorkDays * 100) / 100;
+            const totalHours = Math.round((totalValidMinutes / 60) * 10) / 10;
+
             gridEl.innerHTML = cellsHtml;
             document.getElementById('myTotalWorkDays').textContent = `${totalWorkDays}c`;
+            document.getElementById('myTotalWorkHours').textContent = `${totalHours} giờ`;
             document.getElementById('myLateMins').textContent = `${totalLateMins}p`;
             document.getElementById('myLateCount').textContent = `${totalLateCount} lần`;
             document.getElementById('myEarlyMins').textContent = `${totalEarlyMins}p`;
             document.getElementById('myEarlyCount').textContent = `${totalEarlyCount} lần`;
-            document.getElementById('myPendingCount').textContent = `${totalPendingCount}`;
+            document.getElementById('myMissingOutCount').textContent = `${totalMissingOutCount}`;
         };
 
         window.showMyDayDetail = (dateKey) => {
@@ -866,28 +1084,33 @@
             const listEl = document.getElementById('myDetailLogsList');
 
             const [y, m, d] = dateKey.split('-');
-            titleEl.textContent = `Chi tiết ngày ${d}/${m}/${y}`;
+            const records = myMonthRawLogs[dateKey] || [];
+            const pairs = pairDayLogs(records);
+            const dayCalc = calculateDayCreditFromPairs(pairs);
 
-            const records = (myMonthRawLogs[dateKey] || []).sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
+            titleEl.textContent = `Ngày ${d}/${m}/${y} • ${formatDuration(dayCalc.validMinutes)} (${dayCalc.dayCredit} công)`;
 
-            if (records.length === 0) {
+            if (pairs.length === 0) {
                 listEl.innerHTML = '<p class="text-[11px] text-slate-400 italic">Không có dữ liệu chấm công trong ngày này.</p>';
             } else {
-                listEl.innerHTML = records.map(r => {
-                    const isOk = r.approvalStatus === 'Hợp lệ';
-                    const statusBadge = isOk
-                        ? '<span class="text-[10px] font-black text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full">Hợp lệ</span>'
-                        : `<span class="text-[10px] font-black text-amber-800 bg-amber-100 px-2 py-0.5 rounded-full">${r.approvalStatus}</span>`;
-                    const timeColor = r.timeStatus === 'Đúng giờ' ? 'text-emerald-600' : 'text-rose-600 font-black';
+                listEl.innerHTML = pairs.map(p => {
+                    const shiftName = (p.inLog && p.inLog.shift) || (p.outLog && p.outLog.shift) || "";
+                    const inTime = p.inLog ? p.inLog.time : "--:--";
+                    const outTime = p.outLog ? p.outLog.time : "Chưa OUT";
+                    const resultTag = p.isCompleteValid
+                        ? `<span class="text-[10px] font-black text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full">${formatDuration(p.workMinutes)}</span>`
+                        : `<span class="text-[10px] font-black text-amber-800 bg-amber-100 px-2 py-0.5 rounded-full">0 công</span>`;
 
                     return `
                         <div class="bg-white p-2.5 rounded-xl border border-slate-200/80 flex justify-between items-center gap-2 text-[11px]">
                             <div>
-                                <div class="font-extrabold text-slate-800">${r.checkType} (Ca ${r.shift}) — <span class="font-mono text-emerald-700">${r.time}</span></div>
-                                <div class="text-slate-500">Giờ giấc: <span class="${timeColor}">${r.timeStatus}</span> • ${r.isInsideCompany ? 'Tại Cty' : `Ngoài Cty (${r.distanceMeters}m)`}</div>
-                                ${r.reason ? `<div class="text-amber-800 italic mt-0.5">Lý do: ${r.reason}</div>` : ''}
+                                <div class="font-extrabold text-slate-800">Ca ${shiftName}: <span class="font-mono text-amber-700">IN ${inTime}</span> → <span class="font-mono text-emerald-700">OUT ${outTime}</span></div>
+                                <div class="text-slate-500">
+                                    ${p.inLog ? `Vào: ${p.inLog.timeStatus} (${p.inLog.approvalStatus})` : ''}
+                                    ${p.outLog ? ` • Ra: ${p.outLog.timeStatus} (${p.outLog.approvalStatus})` : ' • Chưa chốt OUT nên chưa tính công'}
+                                </div>
                             </div>
-                            ${statusBadge}
+                            ${resultTag}
                         </div>
                     `;
                 }).join('');
@@ -896,23 +1119,106 @@
             box.classList.remove('hidden');
         };
 
-        // ================= 9. TAB XIN NGHỈ PHÉP =================
+        // ================= 10. TAB XIN NGHỈ PHÉP (HỖ TRỢ NGHỈ LẺ NỬA NGÀY 0.5 / 1.5 / 2.5...) =================
+        function computeLeaveCalculation() {
+            const fromDate = document.getElementById('leaveFromDate').value;
+            const toDate = document.getElementById('leaveToDate').value;
+            const fromSession = document.getElementById('leaveFromSession').value; // "Sáng" | "Chiều"
+            const toSession = document.getElementById('leaveToSession').value;     // "Sáng" | "Chiều"
+
+            if (!fromDate || !toDate) return { valid: false, error: "Vui lòng chọn đầy đủ ngày bắt đầu và kết thúc!" };
+            if (toDate < fromDate) return { valid: false, error: "Ngày kết thúc không được nhỏ hơn ngày bắt đầu!" };
+            if (fromDate === toDate && fromSession === "Chiều" && toSession === "Sáng") {
+                return { valid: false, error: "Trong cùng 1 ngày không thể bắt đầu từ Chiều và kết thúc ở Sáng!" };
+            }
+
+            const d1 = new Date(`${fromDate}T00:00:00`);
+            const d2 = new Date(`${toDate}T00:00:00`);
+            const diffDays = Math.round((d2 - d1) / (1000 * 60 * 60 * 24));
+
+            let totalDays = 0;
+            let sessionSummary = "";
+
+            const fmtShort = (iso) => {
+                const [, m, d] = iso.split('-');
+                return `${d}/${m}`;
+            };
+
+            if (diffDays === 0) {
+                if (fromSession === "Sáng" && toSession === "Chiều") {
+                    totalDays = 1;
+                    sessionSummary = "Cả ngày";
+                } else if (fromSession === "Sáng" && toSession === "Sáng") {
+                    totalDays = 0.5;
+                    sessionSummary = "Ca Sáng";
+                } else {
+                    totalDays = 0.5;
+                    sessionSummary = "Ca Chiều";
+                }
+            } else {
+                const firstDayCredit = fromSession === "Sáng" ? 1 : 0.5;
+                const lastDayCredit = toSession === "Chiều" ? 1 : 0.5;
+                const middleDays = Math.max(0, diffDays - 1);
+                totalDays = firstDayCredit + middleDays + lastDayCredit;
+                sessionSummary = `${fromSession} ${fmtShort(fromDate)} → Hết ${toSession} ${fmtShort(toDate)} (${totalDays} ngày)`;
+            }
+
+            const previewText = diffDays === 0
+                ? `${sessionSummary} (${fmtShort(fromDate)})`
+                : `Từ ${fromSession} ${fmtShort(fromDate)} đến hết ${toSession} ${fmtShort(toDate)}`;
+
+            return {
+                valid: true,
+                fromDate,
+                toDate,
+                fromSession,
+                toSession,
+                totalDays,
+                sessionSummary,
+                previewText
+            };
+        }
+
+        window.recalcLeaveDays = () => {
+            const banner = document.getElementById('leaveSummaryBanner');
+            const previewEl = document.getElementById('leaveRangePreview');
+            const badgeEl = document.getElementById('leaveTotalDaysBadge');
+            if (!banner) return;
+
+            const calc = computeLeaveCalculation();
+            if (!calc.valid) {
+                banner.className = "bg-rose-50 border border-rose-200 rounded-xl px-3 py-2.5 flex justify-between items-center gap-2";
+                previewEl.className = "text-[11px] font-bold text-rose-700";
+                previewEl.textContent = calc.error;
+                badgeEl.className = "bg-rose-600 text-white px-2.5 py-1 rounded-full text-[11px] font-black shrink-0";
+                badgeEl.textContent = "Sai mốc";
+            } else {
+                banner.className = "bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2.5 flex justify-between items-center gap-2";
+                previewEl.className = "text-[11px] font-bold text-slate-700";
+                previewEl.textContent = calc.previewText;
+                badgeEl.className = "bg-emerald-700 text-white px-3 py-1 rounded-full text-xs font-black shrink-0";
+                badgeEl.textContent = `${calc.totalDays} ngày`;
+            }
+        };
+
+        // Gọi tính ngay khi mở trang lần đầu
+        window.recalcLeaveDays();
+
         window.submitLeaveRequest = async (e) => {
             e.preventDefault();
             if (!loggedUser) return;
 
-            const fromDate = document.getElementById('leaveFromDate').value;
-            const toDate = document.getElementById('leaveToDate').value;
-            const session = document.getElementById('leaveSession').value;
+            const calc = computeLeaveCalculation();
+            if (!calc.valid) {
+                alert(calc.error);
+                return;
+            }
+
             const leaveType = document.getElementById('leaveType').value;
             const reason = document.getElementById('leaveReason').value.trim();
 
-            if (!fromDate || !toDate || !reason) {
-                alert("Vui lòng điền đầy đủ ngày nghỉ và lý do!");
-                return;
-            }
-            if (toDate < fromDate) {
-                alert("Ngày kết thúc không được nhỏ hơn ngày bắt đầu nghỉ!");
+            if (!reason) {
+                alert("Vui lòng nhập đầy đủ lý do xin nghỉ!");
                 return;
             }
 
@@ -927,9 +1233,12 @@
                 await push(ref(db, 'leaveRequests'), {
                     staffName: loggedUser.name,
                     username: loggedUser.username || "",
-                    fromDate,
-                    toDate,
-                    session,
+                    fromDate: calc.fromDate,
+                    toDate: calc.toDate,
+                    fromSession: calc.fromSession,
+                    toSession: calc.toSession,
+                    totalDays: calc.totalDays,
+                    session: calc.sessionSummary,
                     leaveType,
                     reason,
                     status: "Chờ duyệt",
@@ -938,7 +1247,7 @@
                     timestamp: Date.now()
                 });
 
-                alert("Đã gửi đơn xin nghỉ phép thành công! Trạng thái hiện tại: Chờ duyệt.");
+                alert(`Đã gửi đơn xin nghỉ (${calc.totalDays} ngày) thành công! Trạng thái: Chờ duyệt.`);
                 document.getElementById('leaveReason').value = "";
             } catch (err) {
                 alert("Lỗi khi gửi đơn xin nghỉ: " + err.message);
@@ -954,7 +1263,6 @@
             }
         };
 
-        // Lắng nghe danh sách đơn xin nghỉ phép của nhân viên
         onValue(ref(db, 'leaveRequests'), (snap) => {
             const listEl = document.getElementById('myLeaveList');
             const countBadge = document.getElementById('myLeaveCountBadge');
@@ -994,16 +1302,19 @@
                     badgeHtml = `<span class="bg-rose-100 text-rose-800 px-2.5 py-0.5 rounded-full text-[10px] font-black"><i class="fa-solid fa-xmark mr-0.5"></i> Từ chối</span>`;
                 }
 
-                const dateRange = item.fromDate === item.toDate
-                    ? fmtDate(item.fromDate)
-                    : `${fmtDate(item.fromDate)} → ${fmtDate(item.toDate)}`;
+                const daysTag = item.totalDays ? ` • ${item.totalDays} ngày` : '';
+                const dateRange = item.fromSession && item.toSession
+                    ? `Từ ${item.fromSession} ${fmtDate(item.fromDate)} → Hết ${item.toSession} ${fmtDate(item.toDate)}${daysTag}`
+                    : (item.fromDate === item.toDate
+                        ? `${fmtDate(item.fromDate)} (${item.session})`
+                        : `${fmtDate(item.fromDate)} → ${fmtDate(item.toDate)} (${item.session})`);
 
                 return `
                     <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-3 text-xs space-y-1.5">
                         <div class="flex justify-between items-start gap-2">
                             <div>
-                                <div class="font-black text-slate-800">${item.leaveType} • <span class="text-emerald-700">${item.session}</span></div>
-                                <div class="text-[11px] font-bold text-slate-600 mt-0.5"><i class="fa-regular fa-calendar mr-1 text-emerald-600"></i> ${dateRange}</div>
+                                <div class="font-black text-slate-800">${item.leaveType}</div>
+                                <div class="text-[11px] font-bold text-emerald-800 mt-0.5"><i class="fa-regular fa-calendar mr-1 text-emerald-600"></i> ${dateRange}</div>
                             </div>
                             ${badgeHtml}
                         </div>
@@ -1020,7 +1331,7 @@
             }).join('');
         });
 
-        // 10. Chuyển Tab trong trang nhân viên
+        // 11. Chuyển Tab
         window.switchStaffTab = (tabId, btnEl) => {
             document.querySelectorAll('.staff-tab-panel').forEach(el => el.classList.add('hidden'));
             document.getElementById(tabId).classList.remove('hidden');

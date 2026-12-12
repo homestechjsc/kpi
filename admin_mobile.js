@@ -51,6 +51,27 @@ onValue(ref(db, 'staffs'), (s) => {
         }
     }
 
+    // 👉 Tự động cập nhật quyền mới nhất từ Firebase vào phiên đăng nhập hiện tại & vẽ lại danh sách
+    if (s.exists()) {
+        try {
+            const savedUser = JSON.parse(localStorage.getItem('homestech_active_user') || '{}');
+            if (savedUser.username) {
+                const matched = Object.values(s.val()).find(
+                    st => st.username && st.username.toLowerCase() === savedUser.username.toLowerCase()
+                );
+                if (matched) {
+                    const latestPerm = (matched.permission || 'user').toLowerCase();
+                    if (savedUser.permission !== latestPerm) {
+                        savedUser.permission = latestPerm;
+                        localStorage.setItem('homestech_active_user', JSON.stringify(savedUser));
+                        window.currentUserPermission = latestPerm;
+                        window.triggerDataLoad();
+                    }
+                }
+            }
+        } catch (e) {}
+    }
+
     if (!mobileStaffList) return;
     mobileStaffList.innerHTML = '';
     
@@ -471,6 +492,17 @@ function renderAdminMasterTaskList(entries) {
     container.innerHTML = '';
 
     if (badge) badge.textContent = `${entries.length} CV`;
+    let activePerm = (window.currentUserPermission || '').toLowerCase();
+    if (!activePerm) {
+        try {
+            const savedUser = JSON.parse(localStorage.getItem('homestech_active_user') || '{}');
+            activePerm = (savedUser.permission || '').toLowerCase();
+            // Dự phòng nếu đăng nhập bằng tài khoản admin gốc chưa lưu permission
+            if (!activePerm && savedUser.username && savedUser.username.toLowerCase() === 'admin') {
+                activePerm = 'admin';
+            }
+        } catch (e) {}
+    }
 
     if (entries.length === 0) {
         container.innerHTML = '<p class="text-xs text-slate-400 text-center py-6 bg-slate-50 rounded-2xl border">Chưa có công việc nào.</p>';
@@ -586,13 +618,14 @@ function renderAdminMasterTaskList(entries) {
                 <!-- PHẦN CHI TIẾT MỞ RỘNG -->
                 <div id="mobile_detail_${id}" class="hidden space-y-3 pt-3 mt-2 border-t border-slate-100 text-xs text-slate-700" onclick="event.stopPropagation()">
                     
-                    <div class="flex gap-2 pb-1">
+                    <div class="flex gap-2 pt-2">
                         <button onclick="window.openEditAdminTaskModal('${id}')" class="flex-1 bg-blue-50 hover:bg-blue-100 text-blue-600 py-2 rounded-xl font-bold transition flex items-center justify-center gap-1.5 shadow-xs">
                             <i class="fa-solid fa-pen"></i> Sửa CV
                         </button>
+                        ${activePerm === 'admin' ? `
                         <button onclick="window.deleteAdminTask('${id}')" class="flex-1 bg-rose-50 hover:bg-rose-100 text-rose-600 py-2 rounded-xl font-bold transition flex items-center justify-center gap-1.5 shadow-xs">
                             <i class="fa-solid fa-trash"></i> Xóa CV
-                        </button>
+                        </button>` : ''}
                     </div>
 
                     <!-- KHUNG NHẬT KÝ TĂNG CA (ĐƯỢC ĐƯA LÊN TRÊN CHO DỄ DUYỆT) -->

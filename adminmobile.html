@@ -2,11 +2,9 @@
 <html lang="vi">
 <head>
     <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Admin Mobile Dashboard | Quản Trị KPI</title>
-    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- FontAwesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="manifest" href="manifest-admin.json">
     <meta name="theme-color" content="#059669">
@@ -20,37 +18,69 @@
     <style>
         .custom-scrollbar::-webkit-scrollbar { width: 4px; height: 4px; }
         .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
-        /* Khóa cuộn trang nền khi mở modal hoặc thao tác */
-body.overflow-hidden {
-    overflow: hidden;
-    height: 100vh;
-    position: fixed;
-    width: 100%;
-}
+        body.overflow-hidden { overflow: hidden; height: 100vh; position: fixed; width: 100%; }
     </style>
 </head>
 <body class="bg-slate-50 text-slate-800 font-sans pb-24 selection:bg-emerald-500 selection:text-white">
 
-    <!-- ================= MÀN HÌNH CHÍNH ================= -->
-    <div id="adminApp" class="min-h-screen flex flex-col">
-        <!-- Header di động -->
-        <header class="bg-white/90 backdrop-blur-md border-b border-slate-200/80 sticky top-0 z-30 px-4 py-3 shadow-sm flex justify-between items-center">
-            <div class="flex items-center space-x-2.5">
-                <div class="bg-emerald-600 text-white w-9 h-9 rounded-xl flex items-center justify-center font-bold shadow-md shadow-emerald-600/20 text-sm">
+    <!-- ================= MÀN HÌNH ĐĂNG NHẬP TÀI KHOẢN NHÂN VIÊN ================= -->
+    <div id="adminLoginScreen" class="fixed inset-0 bg-slate-900/95 backdrop-blur-md z-50 flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-sm rounded-3xl p-6 shadow-2xl space-y-5 border border-slate-100">
+            <div class="text-center space-y-1.5">
+                <div class="w-14 h-14 bg-emerald-600 text-white rounded-2xl flex items-center justify-center mx-auto shadow-lg shadow-emerald-600/30 text-2xl">
                     <i class="fa-solid fa-shield-halved"></i>
                 </div>
+                <h2 class="text-base font-black text-slate-900 tracking-tight pt-1">ĐĂNG NHẬP HỆ THỐNG</h2>
+                <p class="text-xs text-slate-500 font-medium">Sử dụng tài khoản nhân viên để quản trị & chấm công</p>
+            </div>
+
+            <form onsubmit="window.handleAdminMobileLogin(event)" class="space-y-3.5 text-xs">
                 <div>
-                    <h1 class="text-xs font-black text-slate-900 tracking-tight">KPI MASTER ADMIN</h1>
-                    <p id="headerTitle" class="text-[10px] text-emerald-600 font-bold uppercase tracking-wider">Tổng Quan Dashboard</p>
+                    <label class="block font-bold text-slate-600 mb-1">Tên đăng nhập</label>
+                    <div class="relative">
+                        <i class="fa-solid fa-user absolute left-3.5 top-3 text-slate-400"></i>
+                        <input type="text" id="loginUsername" required autocomplete="username" placeholder="Nhập username nhân viên..." class="w-full pl-9 pr-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl font-bold text-slate-800 outline-none focus:ring-2 focus:ring-emerald-600">
+                    </div>
+                </div>
+                <div>
+                    <label class="block font-bold text-slate-600 mb-1">Mật khẩu</label>
+                    <div class="relative">
+                        <i class="fa-solid fa-lock absolute left-3.5 top-3 text-slate-400"></i>
+                        <input type="password" id="loginPassword" required autocomplete="current-password" placeholder="Nhập mật khẩu..." class="w-full pl-9 pr-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl font-bold text-slate-800 outline-none focus:ring-2 focus:ring-emerald-600">
+                    </div>
+                </div>
+                <div id="loginErrorMsg" class="hidden text-rose-600 font-bold text-[11px] bg-rose-50 border border-rose-200 p-2.5 rounded-xl text-center"></div>
+                <button type="submit" id="loginSubmitBtn" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-3 rounded-2xl font-black text-xs shadow-lg shadow-emerald-600/25 transition flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-right-to-bracket"></i> ĐĂNG NHẬP NGAY
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ================= MÀN HÌNH CHÍNH ================= -->
+    <div id="adminApp" class="min-h-screen flex flex-col hidden">
+        <!-- Header di động -->
+        <header class="bg-white/90 backdrop-blur-md border-b border-slate-200/80 sticky top-0 z-30 px-3.5 py-2.5 shadow-sm flex justify-between items-center gap-2">
+            <div class="flex items-center space-x-2 min-w-0">
+                <div class="bg-emerald-600 text-white w-9 h-9 rounded-xl flex items-center justify-center font-bold shadow-md shadow-emerald-600/20 text-sm shrink-0">
+                    <i class="fa-solid fa-shield-halved"></i>
+                </div>
+                <div class="min-w-0">
+                    <h1 id="loggedStaffDisplay" class="text-xs font-black text-slate-900 tracking-tight truncate">KPI MASTER ADMIN</h1>
+                    <p id="headerTitle" class="text-[10px] text-emerald-600 font-bold uppercase tracking-wider truncate">Tổng Quan Dashboard</p>
                 </div>
             </div>
             
-            <!-- Nhóm chọn Tháng & Icon Bộ Lọc Nâng Cao -->
-            <div class="flex items-center gap-2">
-                <input type="month" id="filterMonth" class="bg-slate-100 border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs font-bold text-emerald-700 outline-none" onchange="window.triggerDataLoad()">
+            <!-- Nhóm chọn Tháng, Bộ Lọc & Đăng xuất -->
+            <div class="flex items-center gap-1.5 shrink-0">
+                <input type="month" id="filterMonth" class="bg-slate-100 border border-slate-200 rounded-xl px-2 py-1.5 text-[11px] font-bold text-emerald-700 outline-none w-28" onchange="window.triggerDataLoad()">
                 
-                <button onclick="window.toggleFilterBox()" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-700 w-9 h-9 rounded-xl flex items-center justify-center transition border border-emerald-200 shadow-sm" title="Mở bộ lọc">
+                <button onclick="window.toggleFilterBox()" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-700 w-8 h-8 rounded-xl flex items-center justify-center transition border border-emerald-200 shadow-2xs" title="Mở bộ lọc">
                     <i class="fa-solid fa-filter text-xs"></i>
+                </button>
+
+                <button onclick="window.logoutAdminMobile()" class="bg-rose-50 hover:bg-rose-100 text-rose-600 w-8 h-8 rounded-xl flex items-center justify-center transition border border-rose-200 shadow-2xs" title="Đăng xuất">
+                    <i class="fa-solid fa-right-from-bracket text-xs"></i>
                 </button>
             </div>
         </header>
@@ -58,8 +88,8 @@ body.overflow-hidden {
         <!-- Main Content -->
         <main class="flex-1 max-w-2xl w-full mx-auto p-4 space-y-4 mb-16">
             
-            <!-- BỘ LỌC NÂNG CAO (Mặc định ẩn, bật khi bấm icon Filter trên Header) -->
-            <div id="filterContainer" class="hidden bg-white p-4 rounded-2xl shadow-md border border-emerald-200 space-y-3 animate-in fade-in duration-200">
+            <!-- BỘ LỌC NÂNG CAO -->
+            <div id="filterContainer" class="hidden bg-white p-4 rounded-2xl shadow-md border border-emerald-200 space-y-3">
                 <div class="flex justify-between items-center border-b pb-2">
                     <h3 class="font-black text-slate-800 text-xs uppercase tracking-wider flex items-center gap-1.5">
                         <i class="fa-solid fa-filter text-emerald-600"></i> Bộ Lọc Nâng Cao
@@ -68,26 +98,23 @@ body.overflow-hidden {
                 </div>
                 
                 <div class="space-y-2.5 text-xs">
-    <div>
-        <label class="block font-bold text-slate-500 mb-1">Kỹ thuật viên</label>
-        <!-- Bổ sung onchange -->
-        <select id="filterStaff" onchange="window.triggerDataLoad()" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 font-bold text-slate-700 outline-none focus:ring-2 focus:ring-emerald-500">
-            <option value="">-- Tất cả kỹ thuật --</option>
-        </select>
-    </div>
-    <div class="grid grid-cols-2 gap-2">
-        <div>
-            <label class="block font-bold text-slate-500 mb-1">Từ ngày</label>
-            <!-- Bổ sung onchange -->
-            <input type="date" id="filterFromDate" onchange="window.triggerDataLoad()" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 font-bold text-slate-700 outline-none focus:ring-2 focus:ring-emerald-500">
-        </div>
-        <div>
-            <label class="block font-bold text-slate-500 mb-1">Đến ngày</label>
-            <!-- Bổ sung onchange -->
-            <input type="date" id="filterToDate" onchange="window.triggerDataLoad()" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 font-bold text-slate-700 outline-none focus:ring-2 focus:ring-emerald-500">
-        </div>
-    </div>
-</div>
+                    <div>
+                        <label class="block font-bold text-slate-500 mb-1">Kỹ thuật viên</label>
+                        <select id="filterStaff" onchange="window.triggerDataLoad()" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 font-bold text-slate-700 outline-none focus:ring-2 focus:ring-emerald-500">
+                            <option value="">-- Tất cả kỹ thuật --</option>
+                        </select>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block font-bold text-slate-500 mb-1">Từ ngày</label>
+                            <input type="date" id="filterFromDate" onchange="window.triggerDataLoad()" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 font-bold text-slate-700 outline-none focus:ring-2 focus:ring-emerald-500">
+                        </div>
+                        <div>
+                            <label class="block font-bold text-slate-500 mb-1">Đến ngày</label>
+                            <input type="date" id="filterToDate" onchange="window.triggerDataLoad()" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 font-bold text-slate-700 outline-none focus:ring-2 focus:ring-emerald-500">
+                        </div>
+                    </div>
+                </div>
 
                 <div class="flex justify-end pt-1">
                     <button onclick="window.resetFilter()" class="bg-slate-100 hover:bg-slate-200 text-slate-600 px-3.5 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5">
@@ -96,14 +123,25 @@ body.overflow-hidden {
                 </div>
             </div>
 
-            <!-- TAB 0: DASHBOARD TỔNG QUAN (Mặc định hiển thị) -->
-            <div id="dashboardTab" class="tab-content space-y-4 animate-in fade-in duration-200">
+            <!-- TAB 0: DASHBOARD TỔNG QUAN -->
+            <div id="dashboardTab" class="tab-content space-y-4">
+                <!-- Thẻ truy cập nhanh Chấm Công theo đúng tài khoản đang đăng nhập -->
+                <div class="bg-gradient-to-r from-emerald-800 to-teal-700 text-white p-4 rounded-2xl shadow-md flex items-center justify-between gap-3">
+                    <div class="space-y-0.5">
+                        <div class="text-[10px] uppercase font-bold text-emerald-200">Chấm công trực tuyến</div>
+                        <div id="bannerStaffName" class="text-sm font-black">Xin chào nhân viên</div>
+                        <div class="text-[11px] text-emerald-100">Ca: 07:30–11:30 & 13:30–17:30</div>
+                    </div>
+                    <a href="chamconght.html" class="bg-amber-400 hover:bg-amber-300 text-emerald-950 px-3.5 py-2.5 rounded-xl font-black text-xs shadow-sm flex items-center gap-1.5 shrink-0 transition active:scale-95">
+                        <i class="fa-solid fa-fingerprint text-sm"></i> Chấm Công
+                    </a>
+                </div>
+
                 <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80 space-y-3">
                     <h2 class="font-extrabold text-slate-800 text-sm flex items-center gap-2 border-b pb-2.5">
                         <i class="fa-solid fa-chart-pie text-emerald-600"></i> Tổng Quan Trạng Thái Công Việc
                     </h2>
                     
-                    <!-- Lưới thống kê nhanh -->
                     <div class="grid grid-cols-2 gap-2.5 text-xs">
                         <div class="bg-amber-50 border border-amber-200 p-3 rounded-2xl text-center space-y-1">
                             <span class="block text-[10px] uppercase font-extrabold text-amber-700">Chờ Triển Khai</span>
@@ -122,36 +160,36 @@ body.overflow-hidden {
                             <span id="dashHoanThanh" class="text-xl font-black text-emerald-800">0</span>
                         </div>
                     </div>
-                    <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80">
-    <button onclick="window.checkForAppUpdates()" class="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 py-3 rounded-xl font-bold text-xs transition flex items-center justify-center gap-2 active:scale-[0.99]">
-        <i id="updateIcon" class="fa-solid fa-arrows-rotate"></i> Kiểm tra phiên bản mới
-    </button>
-</div>
-<!-- KHU VỰC THỐNG KÊ TÀI CHÍNH & DỊCH VỤ TRONG THÁNG -->
-<div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80 space-y-3">
-    <h3 class="font-extrabold text-slate-700 text-xs uppercase tracking-wider">Thống Kê Tài Chính & Dịch Vụ Tháng Này</h3>
-    <div class="grid grid-cols-2 gap-2.5 text-xs">
-        <div class="bg-emerald-50/70 border border-emerald-200 p-3 rounded-2xl text-center space-y-1">
-            <span class="block text-[9px] uppercase font-black text-emerald-600">Tổng Tiền Thu</span>
-            <span id="adminTotalRevenue" class="text-sm font-black text-emerald-700 block">0 đ</span>
-        </div>
-        <div class="bg-rose-50/70 border border-rose-200 p-3 rounded-2xl text-center space-y-1">
-            <span class="block text-[9px] uppercase font-black text-rose-600">Tổng Công Nợ</span>
-            <span id="adminTotalDebt" class="text-sm font-black text-rose-700 block">0 đ</span>
-        </div>
-        <div class="bg-blue-50/70 border border-blue-200 p-3 rounded-2xl text-center space-y-1">
-            <span class="block text-[9px] uppercase font-black text-blue-600">Dịch Vụ Bảo Hành</span>
-            <span id="adminTotalWarranty" class="text-sm font-black text-blue-700 block">0 CV</span>
-        </div>
-        <div class="bg-indigo-50/70 border border-indigo-200 p-3 rounded-2xl text-center space-y-1">
-            <span class="block text-[9px] uppercase font-black text-indigo-600">Hỗ Trợ Miễn Phí</span>
-            <span id="adminTotalSupport" class="text-sm font-black text-indigo-700 block">0 CV</span>
-        </div>
-    </div>
-</div>
+
+                    <div class="pt-1">
+                        <button onclick="window.checkForAppUpdates()" class="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 py-3 rounded-xl font-bold text-xs transition flex items-center justify-center gap-2 active:scale-[0.99]">
+                            <i id="updateIcon" class="fa-solid fa-arrows-rotate"></i> Kiểm tra phiên bản mới
+                        </button>
+                    </div>
+
+                    <div class="space-y-2.5 pt-1">
+                        <h3 class="font-extrabold text-slate-700 text-xs uppercase tracking-wider">Thống Kê Tài Chính & Dịch Vụ Tháng Này</h3>
+                        <div class="grid grid-cols-2 gap-2.5 text-xs">
+                            <div class="bg-emerald-50/70 border border-emerald-200 p-3 rounded-2xl text-center space-y-1">
+                                <span class="block text-[9px] uppercase font-black text-emerald-600">Tổng Tiền Thu</span>
+                                <span id="adminTotalRevenue" class="text-sm font-black text-emerald-700 block">0 đ</span>
+                            </div>
+                            <div class="bg-rose-50/70 border border-rose-200 p-3 rounded-2xl text-center space-y-1">
+                                <span class="block text-[9px] uppercase font-black text-rose-600">Tổng Công Nợ</span>
+                                <span id="adminTotalDebt" class="text-sm font-black text-rose-700 block">0 đ</span>
+                            </div>
+                            <div class="bg-blue-50/70 border border-blue-200 p-3 rounded-2xl text-center space-y-1">
+                                <span class="block text-[9px] uppercase font-black text-blue-600">Dịch Vụ Bảo Hành</span>
+                                <span id="adminTotalWarranty" class="text-sm font-black text-blue-700 block">0 CV</span>
+                            </div>
+                            <div class="bg-indigo-50/70 border border-indigo-200 p-3 rounded-2xl text-center space-y-1">
+                                <span class="block text-[9px] uppercase font-black text-indigo-600">Hỗ Trợ Miễn Phí</span>
+                                <span id="adminTotalSupport" class="text-sm font-black text-indigo-700 block">0 CV</span>
+                            </div>
+                        </div>
+                    </div>
                 </div>
 
-                <!-- Thống kê phụ (Điểm KPI & Tổng thời gian) -->
                 <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80 space-y-2.5">
                     <h3 class="font-extrabold text-slate-700 text-xs uppercase tracking-wider">Chỉ Số Hoạt Động Trong Kỳ</h3>
                     <div class="grid grid-cols-2 gap-2.5 text-xs">
@@ -168,39 +206,32 @@ body.overflow-hidden {
             </div>
 
             <!-- TAB 1: DUYỆT & CHẤM KPI -->
-            <div id="kpiTab" class="tab-content hidden space-y-3 animate-in fade-in duration-200">
+            <div id="kpiTab" class="tab-content hidden space-y-3">
                 <div class="flex justify-between items-center px-1">
                     <h2 class="font-extrabold text-slate-700 text-xs uppercase tracking-wider">Danh sách công việc</h2>
                     <span id="pendingCountBadge" class="text-[11px] bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded-full font-extrabold">0 CV</span>
                 </div>
-                <div id="adminKpiMobileList" class="space-y-3">
-                    <!-- Render từ admin_mobile.js -->
-                </div>
+                <div id="adminKpiMobileList" class="space-y-3"></div>
             </div>
 
             <!-- TAB 2: BÁO CÁO TỔNG HỢP THÁNG -->
-            <div id="reportTab" class="tab-content hidden space-y-4 animate-in fade-in duration-200">
+            <div id="reportTab" class="tab-content hidden space-y-4">
                 <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80 space-y-3">
                     <h2 class="font-extrabold text-slate-800 text-sm flex items-center gap-1.5 border-b pb-2.5">
                         <i class="fa-solid fa-chart-line text-emerald-600"></i> Thống Kê Hiệu Suất Theo Nhân Sự
                     </h2>
-                    <div id="mobileReportList" class="space-y-2.5">
-                        <!-- Render từ admin_mobile.js -->
-                    </div>
+                    <div id="mobileReportList" class="space-y-2.5"></div>
                 </div>
-                <!-- BẢNG ĐÁNH GIÁ HIỆU SUẤT CÔNG VIỆC TRONG THÁNG -->
                 <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80 space-y-3 mt-4">
-    <h3 class="font-extrabold text-slate-800 text-sm flex items-center gap-2 border-b pb-2.5">
-        <i class="fa-solid fa-ranking-star text-emerald-600"></i> Đánh Giá Hiệu Suất Kỹ Thuật Viên Trong Tháng
-    </h3>
-    <div id="performanceReportList" class="space-y-3">
-        <!-- Render động từ JS -->
-    </div>
+                    <h3 class="font-extrabold text-slate-800 text-sm flex items-center gap-2 border-b pb-2.5">
+                        <i class="fa-solid fa-ranking-star text-emerald-600"></i> Đánh Giá Hiệu Suất Kỹ Thuật Viên Trong Tháng
+                    </h3>
+                    <div id="performanceReportList" class="space-y-3"></div>
                 </div>
             </div>
 
-            <!-- TAB 3: QUẢN LÝ CÔNG VIỆC (Thay thế cho tab Nhân sự) -->
-            <div id="taskTab" class="tab-content hidden space-y-4 animate-in fade-in duration-200">
+            <!-- TAB 3: QUẢN LÝ CÔNG VIỆC -->
+            <div id="taskTab" class="tab-content hidden space-y-4">
                 <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80 space-y-3">
                     <div class="flex justify-between items-center border-b pb-2.5">
                         <h2 class="font-extrabold text-slate-800 text-sm flex items-center gap-2">
@@ -209,22 +240,18 @@ body.overflow-hidden {
                         <span id="adminTotalTasksBadge" class="text-[11px] bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded-full font-extrabold">0 CV</span>
                     </div>
 
-                    <!-- Nút mở Modal Tạo Mới Công Việc -->
                     <button onclick="window.openAdminTaskModal()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-3 rounded-2xl font-black text-xs transition shadow-md shadow-emerald-600/20 flex items-center justify-center gap-2 active:scale-[0.99]">
                         <i class="fa-solid fa-plus text-sm"></i> Thêm Công Việc Mới
                     </button>
 
-                    <!-- Danh sách công việc toàn hệ thống -->
-                    <div id="adminMasterTaskList" class="space-y-3">
-                        <!-- Render từ admin_mobile.js -->
-                    </div>
+                    <div id="adminMasterTaskList" class="space-y-3"></div>
                 </div>
             </div>
 
         </main>
 
-        <!-- ================= BOTTOM NAVIGATION (MENU DƯỚI) ================= -->
-        <nav class="bg-white/90 backdrop-blur-md border-t border-slate-200/80 fixed bottom-0 left-0 right-0 z-40 px-3 py-2.5 flex justify-around items-center shadow-2xl">
+        <!-- ================= BOTTOM NAVIGATION (CÓ NÚT CHUYỂN QUA CHẤM CÔNG) ================= -->
+        <nav class="bg-white/95 backdrop-blur-md border-t border-slate-200/80 fixed bottom-0 left-0 right-0 z-40 px-2 py-2 flex justify-around items-center shadow-2xl">
             <button onclick="window.switchTab('dashboardTab')" id="nav_dashboardTab" class="nav-btn flex flex-col items-center text-emerald-600 transition py-1 group">
                 <div class="w-8 h-8 rounded-xl flex items-center justify-center bg-emerald-50 transition mb-0.5">
                     <i class="fa-solid fa-chart-pie text-sm"></i>
@@ -237,7 +264,6 @@ body.overflow-hidden {
                 </div>
                 <span class="text-[10px] font-bold">Duyệt KPI</span>
             </button>
-            <!-- Tab Quản Lý Công Việc -->
             <button onclick="window.switchTab('taskTab')" id="nav_taskTab" class="nav-btn flex flex-col items-center text-slate-400 hover:text-slate-600 transition py-1 group">
                 <div class="w-8 h-8 rounded-xl flex items-center justify-center transition mb-0.5">
                     <i class="fa-solid fa-list-check text-sm"></i>
@@ -250,122 +276,217 @@ body.overflow-hidden {
                 </div>
                 <span class="text-[10px] font-bold">Báo Cáo</span>
             </button>
+            <!-- Nút chuyển nhanh sang trang Chấm Công theo đúng tài khoản -->
+            <a href="chamconght.html" class="flex flex-col items-center text-amber-600 hover:text-amber-700 transition py-1">
+                <div class="w-8 h-8 rounded-xl flex items-center justify-center bg-amber-50 border border-amber-200 transition mb-0.5">
+                    <i class="fa-solid fa-fingerprint text-sm"></i>
+                </div>
+                <span class="text-[10px] font-black">Chấm Công</span>
+            </a>
         </nav>
 
         <!-- ================= MODAL THÊM / SỬA CÔNG VIỆC ADMIN ================= -->
-    <div id="adminTaskModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center hidden z-50 p-4 animate-in fade-in duration-200">
-        <div class="bg-white rounded-3xl shadow-2xl w-full max-w-xl max-h-[90vh] overflow-y-auto p-6 space-y-4 border border-slate-100 custom-scrollbar">
-            <div class="flex justify-between items-center border-b border-slate-100 pb-3">
-                <h3 id="adminTaskModalTitle" class="font-black text-slate-800 text-sm uppercase tracking-wider flex items-center gap-2">
-                    <i class="fa-solid fa-list-check text-emerald-600"></i> Tạo Mới Công Việc
-                </h3>
-                <button onclick="window.closeAdminTaskModal()" class="text-slate-400 hover:text-slate-600 font-bold text-xl w-8 h-8 rounded-full flex items-center justify-center bg-slate-50 hover:bg-slate-100 transition">&times;</button>
+        <div id="adminTaskModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center hidden z-50 p-4">
+            <div class="bg-white rounded-3xl shadow-2xl w-full max-w-xl max-h-[90vh] overflow-y-auto p-6 space-y-4 border border-slate-100 custom-scrollbar">
+                <div class="flex justify-between items-center border-b border-slate-100 pb-3">
+                    <h3 id="adminTaskModalTitle" class="font-black text-slate-800 text-sm uppercase tracking-wider flex items-center gap-2">
+                        <i class="fa-solid fa-list-check text-emerald-600"></i> Tạo Mới Công Việc
+                    </h3>
+                    <button onclick="window.closeAdminTaskModal()" class="text-slate-400 hover:text-slate-600 font-bold text-xl w-8 h-8 rounded-full flex items-center justify-center bg-slate-50 hover:bg-slate-100 transition">&times;</button>
+                </div>
+
+                <form id="adminTaskForm" onsubmit="window.saveAdminTask(event)" class="space-y-3 text-xs">
+                    <input type="hidden" id="adminModalTaskId">
+                    <div class="grid grid-cols-3 gap-2">
+                        <div>
+                            <label class="block font-bold text-slate-500 mb-0.5">Ngày tạo</label>
+                            <input type="datetime-local" id="adminTaskNgayTao" onchange="window.updateAdminDeadlineAutomatically()" class="w-full p-2 bg-slate-100 text-slate-700 border border-slate-200 rounded-xl font-bold">
+                        </div>
+                        <div>
+                            <label class="block font-bold text-slate-500 mb-0.5">Mã CV</label>
+                            <input type="text" id="adminTaskMaCv" readonly class="w-full p-2 bg-slate-100 text-emerald-700 border border-slate-200 rounded-xl font-black cursor-not-allowed">
+                        </div>
+                        <div>
+                            <label class="block font-bold text-slate-500 mb-0.5">Tình trạng</label>
+                            <select id="adminTaskTinhTrang" class="w-full p-2 bg-slate-50 border border-slate-200 rounded-xl font-bold text-emerald-700">
+                                <option value="Chờ triển khai">Chờ triển khai</option>
+                                <option value="Đang thực hiện">Đang thực hiện</option>
+                                <option value="Tạm ngưng">Tạm ngưng</option>
+                                <option value="Đã hoàn thành">Đã hoàn thành</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2 relative">
+                        <div class="relative">
+                            <label class="block font-bold text-slate-500 mb-0.5">Khách hàng <span class="text-rose-500">*</span></label>
+                            <input type="text" id="adminTaskKhachHang" required autocomplete="off" placeholder="🔍 Gõ tên hoặc chọn khách..." oninput="window.filterAdminCustomerSuggestions(this.value)" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-medium outline-none focus:ring-2 focus:ring-emerald-500">
+                            <div id="adminCustomerDropdownList" class="absolute left-0 right-0 top-full mt-1 bg-white border border-slate-200 rounded-xl shadow-xl max-h-40 overflow-y-auto z-50 hidden custom-scrollbar divide-y divide-slate-100"></div>
+                        </div>
+                        <div>
+                            <label class="block font-bold text-slate-500 mb-0.5">Số điện thoại</label>
+                            <input type="text" id="adminTaskDienThoai" placeholder="SĐT liên hệ..." class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-medium outline-none">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block font-bold text-slate-500 mb-0.5">Loại công việc</label>
+                            <select id="adminTaskLoaiCv" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-bold">
+                                <option value="Bảo trì">Bảo trì</option>
+                                <option value="Lắp đặt">Lắp đặt</option>
+                                <option value="Sửa chữa">Sửa chữa</option>
+                                <option value="Tư vấn">Tư vấn</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block font-bold text-slate-500 mb-0.5">Mức độ ưu tiên</label>
+                            <select id="adminTaskUuTien" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-bold">
+                                <option value="Thường">Thường</option>
+                                <option value="Trung bình">Trung bình</option>
+                                <option value="Cao">Cao</option>
+                                <option value="Khẩn cấp">Khẩn cấp</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block font-bold text-slate-500 mb-0.5">Nội dung công việc <span class="text-rose-500">*</span></label>
+                        <textarea id="adminTaskNoiDung" required rows="2" placeholder="Chi tiết nội dung công việc..." class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-medium"></textarea>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block font-bold text-slate-500 mb-0.5">KT phụ trách</label>
+                            <select id="adminTaskKtPhuTrach" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-bold">
+                                <option value="">-- Chọn KT --</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block font-bold text-slate-500 mb-0.5">KT hỗ trợ</label>
+                            <select id="adminTaskKtHoTro" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-bold">
+                                <option value="">-- Không có --</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block font-bold text-slate-500 mb-0.5">Deadline (Tự động +2h)</label>
+                            <input type="datetime-local" id="adminTaskDeadline" required class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-bold text-rose-600">
+                        </div>
+                        <div>
+                            <label class="block font-bold text-slate-500 mb-0.5">Ghi chú</label>
+                            <input type="text" id="adminTaskGhiChu" placeholder="Lưu ý thêm..." class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-medium">
+                        </div>
+                    </div>
+
+                    <div class="pt-2 flex gap-2">
+                        <button type="button" onclick="window.closeAdminTaskModal()" class="flex-1 bg-slate-100 text-slate-600 py-3 rounded-xl font-bold hover:bg-slate-200 transition">Hủy</button>
+                        <button type="submit" class="flex-1 bg-emerald-600 text-white py-3 rounded-xl font-bold hover:bg-emerald-700 transition shadow-md shadow-emerald-600/20">Lưu Công Việc</button>
+                    </div>
+                </form>
             </div>
-
-            <form id="adminTaskForm" onsubmit="window.saveAdminTask(event)" class="space-y-3 text-xs">
-                <input type="hidden" id="adminModalTaskId">
-                
-                <!-- Hàng 1: Ngày tạo, Mã CV tự động, Tình trạng -->
-                <div class="grid grid-cols-3 gap-2">
-                    <div>
-    <label class="block font-bold text-slate-500 mb-0.5">Ngày tạo</label>
-    <input type="datetime-local" id="adminTaskNgayTao" onchange="window.updateAdminDeadlineAutomatically()" class="w-full p-2 bg-slate-100 text-slate-700 border border-slate-200 rounded-xl font-bold">
-</div>
-                    <div>
-                        <label class="block font-bold text-slate-500 mb-0.5">Mã CV</label>
-                        <input type="text" id="adminTaskMaCv" readonly class="w-full p-2 bg-slate-100 text-emerald-700 border border-slate-200 rounded-xl font-black cursor-not-allowed">
-                    </div>
-                    <div>
-                        <label class="block font-bold text-slate-500 mb-0.5">Tình trạng</label>
-                        <select id="adminTaskTinhTrang" class="w-full p-2 bg-slate-50 border border-slate-200 rounded-xl font-bold text-emerald-700">
-                            <option value="Chờ triển khai">Chờ triển khai</option>
-                            <option value="Đang thực hiện">Đang thực hiện</option>
-                            <option value="Tạm ngưng">Tạm ngưng</option>
-                            <option value="Đã hoàn thành">Đã hoàn thành</option>
-                        </select>
-                    </div>
-                </div>
-
-                <!-- Hàng 2: Tên khách hàng & Số điện thoại -->
-                <div class="grid grid-cols-2 gap-2 relative">
-    <div class="relative">
-        <label class="block font-bold text-slate-500 mb-0.5">Khách hàng <span class="text-rose-500">*</span></label>
-        <input type="text" id="adminTaskKhachHang" required autocomplete="off" placeholder="🔍 Gõ tên hoặc chọn khách..." oninput="window.filterAdminCustomerSuggestions(this.value)" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-medium outline-none focus:ring-2 focus:ring-emerald-500">
-        
-        <!-- Khung danh sách gợi ý khách hàng -->
-        <div id="adminCustomerDropdownList" class="absolute left-0 right-0 top-full mt-1 bg-white border border-slate-200 rounded-xl shadow-xl max-h-40 overflow-y-auto z-50 hidden custom-scrollbar divide-y divide-slate-100"></div>
-    </div>
-    <div>
-        <label class="block font-bold text-slate-500 mb-0.5">Số điện thoại</label>
-        <input type="text" id="adminTaskDienThoai" placeholder="SĐT liên hệ..." class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-medium outline-none">
-    </div>
-</div>
-                <!-- Hàng 3: Loại công việc & Mức độ ưu tiên -->
-                <div class="grid grid-cols-2 gap-2">
-                    <div>
-                        <label class="block font-bold text-slate-500 mb-0.5">Loại công việc</label>
-                        <select id="adminTaskLoaiCv" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-bold">
-                            <option value="Bảo trì">Bảo trì</option>
-                            <option value="Lắp đặt">Lắp đặt</option>
-                            <option value="Sửa chữa">Sửa chữa</option>
-                            <option value="Tư vấn">Tư vấn</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label class="block font-bold text-slate-500 mb-0.5">Mức độ ưu tiên</label>
-                        <select id="adminTaskUuTien" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-bold">
-                            <option value="Thường">Thường</option>
-                            <option value="Trung bình">Trung bình</option>
-                            <option value="Cao">Cao</option>
-                            <option value="Khẩn cấp">Khẩn cấp</option>
-                        </select>
-                    </div>
-                </div>
-
-                <!-- Nội dung chi tiết -->
-                <div>
-                    <label class="block font-bold text-slate-500 mb-0.5">Nội dung công việc <span class="text-rose-500">*</span></label>
-                    <textarea id="adminTaskNoiDung" required rows="2" placeholder="Chi tiết nội dung công việc..." class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-medium"></textarea>
-                </div>
-
-                <!-- Hàng 4: Kỹ thuật phụ trách & Kỹ thuật hỗ trợ -->
-                <div class="grid grid-cols-2 gap-2">
-                    <div>
-                        <label class="block font-bold text-slate-500 mb-0.5">KT phụ trách</label>
-                        <select id="adminTaskKtPhuTrach" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-bold">
-                            <option value="">-- Chọn KT --</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label class="block font-bold text-slate-500 mb-0.5">KT hỗ trợ</label>
-                        <select id="adminTaskKtHoTro" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-bold">
-                            <option value="">-- Không có --</option>
-                        </select>
-                    </div>
-                </div>
-
-                <!-- Hàng 5: Deadline (Tự động +2 giờ) & Ghi chú -->
-                <div class="grid grid-cols-2 gap-2">
-                    <div>
-                        <label class="block font-bold text-slate-500 mb-0.5">Deadline (Tự động +2h)</label>
-                        <input type="datetime-local" id="adminTaskDeadline" required class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-bold text-rose-600">
-                    </div>
-                    <div>
-                        <label class="block font-bold text-slate-500 mb-0.5">Ghi chú</label>
-                        <input type="text" id="adminTaskGhiChu" placeholder="Lưu ý thêm..." class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-medium">
-                    </div>
-                </div>
-
-                <!-- Nút thao tác -->
-                <div class="pt-2 flex gap-2">
-                    <button type="button" onclick="window.closeAdminTaskModal()" class="flex-1 bg-slate-100 text-slate-600 py-3 rounded-xl font-bold hover:bg-slate-200 transition">Hủy</button>
-                    <button type="submit" class="flex-1 bg-emerald-600 text-white py-3 rounded-xl font-bold hover:bg-emerald-700 transition shadow-md shadow-emerald-600/20">Lưu Công Việc</button>
-                </div>
-            </form>
         </div>
-        
     </div>
-    
+
+    <!-- Script xử lý đăng nhập tài khoản nhân viên & đồng bộ phiên làm việc -->
+    <script type="module">
+        import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getDatabase, ref, get } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyCUREZAu7XSS6-JwdpUL-FbqFv0gLVIQMk",
+            authDomain: "kpihomestech.firebaseapp.com",
+            databaseURL: "https://kpihomestech-default-rtdb.asia-southeast1.firebasedatabase.app",
+            projectId: "kpihomestech",
+            storageBucket: "kpihomestech.firebasestorage.app",
+            messagingSenderId: "154523584067",
+            appId: "1:154523584067:web:37e45fc5af9c3367c7f6f6",
+            measurementId: "G-30N67568FG"
+        };
+
+        const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+
+        function applyLoggedInUser(userObj) {
+            document.getElementById('adminLoginScreen').classList.add('hidden');
+            document.getElementById('adminApp').classList.remove('hidden');
+            document.getElementById('loggedStaffDisplay').textContent = `${userObj.name} ${userObj.role ? '(' + userObj.role + ')' : ''}`;
+            document.getElementById('bannerStaffName').textContent = `Xin chào, ${userObj.name}`;
+        }
+
+        // Kiểm tra phiên đăng nhập đã lưu từ trước
+        const savedSession = localStorage.getItem('homestech_active_user');
+        if (savedSession) {
+            try {
+                const parsed = JSON.parse(savedSession);
+                if (parsed && parsed.name) {
+                    applyLoggedInUser(parsed);
+                }
+            } catch (e) {
+                localStorage.removeItem('homestech_active_user');
+            }
+        }
+
+        window.handleAdminMobileLogin = async (e) => {
+            e.preventDefault();
+            const u = document.getElementById('loginUsername').value.trim();
+            const p = document.getElementById('loginPassword').value.trim();
+            const errEl = document.getElementById('loginErrorMsg');
+            const btn = document.getElementById('loginSubmitBtn');
+
+            errEl.classList.add('hidden');
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Đang xác thực...';
+
+            try {
+                const snap = await get(ref(db, 'staffs'));
+                let matchedUser = null;
+
+                if (snap.exists()) {
+                    Object.entries(snap.val()).forEach(([id, st]) => {
+                        if (st.username && st.username.toLowerCase() === u.toLowerCase() && String(st.password) === p) {
+                            matchedUser = {
+                                id,
+                                name: st.name,
+                                role: st.role || 'Nhân viên',
+                                username: st.username
+                            };
+                        }
+                    });
+                }
+
+                // Tài khoản quản trị mặc định dự phòng nếu chưa tạo trong staffs
+                if (!matchedUser && u.toLowerCase() === 'admin' && p === '123456') {
+                    matchedUser = { id: 'admin_root', name: 'Quản Trị Viên', role: 'Admin', username: 'admin' };
+                }
+
+                if (matchedUser) {
+                    localStorage.setItem('homestech_active_user', JSON.stringify(matchedUser));
+                    localStorage.setItem('homestech_last_staff', matchedUser.name);
+                    applyLoggedInUser(matchedUser);
+                } else {
+                    errEl.textContent = "Sai tên đăng nhập hoặc mật khẩu nhân viên!";
+                    errEl.classList.remove('hidden');
+                }
+            } catch (err) {
+                errEl.textContent = "Lỗi kết nối máy chủ: " + err.message;
+                errEl.classList.remove('hidden');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fa-solid fa-right-to-bracket"></i> ĐĂNG NHẬP NGAY';
+            }
+        };
+
+        window.logoutAdminMobile = () => {
+            if (confirm("Bạn muốn đăng xuất khỏi tài khoản hiện tại?")) {
+                localStorage.removeItem('homestech_active_user');
+                window.location.reload();
+            }
+        };
+    </script>
+
     <!-- Kết nối Script Admin Mobile -->
     <script type="module" src="admin_mobile.js"></script>
 </body>

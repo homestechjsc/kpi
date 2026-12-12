@@ -22,8 +22,8 @@
             </div>
         </div>
 
-        <a href="adminmobile.html" class="bg-emerald-800 hover:bg-emerald-700 border border-emerald-600 text-white px-3 py-2 rounded-xl text-[11px] font-black flex items-center gap-1.5 shadow-2xs transition active:scale-95 shrink-0">
-            <i class="fa-solid fa-shield-halved text-amber-300"></i> Trang Admin
+        <a id="headerBackBtn" href="baocao.html" class="bg-emerald-800 hover:bg-emerald-700 border border-emerald-600 text-white px-3 py-2 rounded-xl text-[11px] font-black flex items-center gap-1.5 shadow-2xs transition active:scale-95 shrink-0">
+            <i class="fa-solid fa-arrow-left text-amber-300"></i> Quay về
         </a>
     </header>
 
@@ -355,17 +355,50 @@
 
         const db = getDatabase(initializeApp(firebaseConfig));
 
-        // 1. Kiểm tra phiên đăng nhập đồng bộ từ adminmobile.html
+        // 1. Kiểm tra phiên đăng nhập & điều hướng nút Quay về theo phân quyền
         let loggedUser = null;
         try {
             const raw = localStorage.getItem('homestech_active_user');
             if (raw) loggedUser = JSON.parse(raw);
         } catch (e) {}
 
+        function applyBackLinkByPermission(userObj) {
+            const backBtn = document.getElementById('headerBackBtn');
+            if (!backBtn || !userObj) return;
+
+            const perm = (userObj.permission || 'user').toLowerCase();
+            if (perm === 'admin' || perm === 'quanly') {
+                backBtn.href = 'adminmobile.html';
+                backBtn.innerHTML = `<i class="fa-solid fa-shield-halved text-amber-300"></i> Trang Quản Trị`;
+            } else {
+                backBtn.href = 'baocao.html';
+                backBtn.innerHTML = `<i class="fa-solid fa-clipboard-list text-amber-300"></i> Trang Báo Cáo`;
+            }
+        }
+
         if (!loggedUser || !loggedUser.name) {
-            window.location.replace('adminmobile.html');
+            window.location.replace('baocao.html');
         } else {
             document.getElementById('staffNameDisplay').textContent = `${loggedUser.name}${loggedUser.role ? ' • ' + loggedUser.role : ''}`;
+            applyBackLinkByPermission(loggedUser);
+
+            // Đồng bộ lại quyền mới nhất từ Firebase (phòng trường hợp phiên cũ chưa có permission)
+            if (loggedUser.username) {
+                get(ref(db, 'staffs')).then((snap) => {
+                    if (!snap.exists()) return;
+                    const matched = Object.values(snap.val()).find(
+                        st => st.username && st.username.toLowerCase() === loggedUser.username.toLowerCase()
+                    );
+                    if (matched) {
+                        const latestPerm = (matched.permission || 'user').toLowerCase();
+                        if (loggedUser.permission !== latestPerm) {
+                            loggedUser.permission = latestPerm;
+                            localStorage.setItem('homestech_active_user', JSON.stringify(loggedUser));
+                            applyBackLinkByPermission(loggedUser);
+                        }
+                    }
+                }).catch(() => {});
+            }
         }
 
         // Cấu hình tọa độ công ty mặc định (tự đồng bộ từ Firebase settings/companyLocation)

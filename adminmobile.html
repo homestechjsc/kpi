@@ -391,6 +391,7 @@
     </div>
 
     <!-- Script xử lý đăng nhập tài khoản nhân viên & đồng bộ phiên làm việc -->
+    <!-- Script xử lý đăng nhập, kiểm tra phân quyền (admin / quanly / user) & đồng bộ phiên làm việc -->
     <script type="module">
         import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
         import { getDatabase, ref, get } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
@@ -409,10 +410,29 @@
         const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
         const db = getDatabase(app);
 
+        // Kiểm tra quyền hợp lệ để vào trang adminmobile.html
+        function isAllowedAdminMobile(permission) {
+            return permission === 'admin' || permission === 'quanly';
+        }
+
         function applyLoggedInUser(userObj) {
+            const perm = (userObj.permission || 'user').toLowerCase();
+
+            // Nếu tài khoản là 'user' -> không cho phép vào adminmobile.html
+            if (!isAllowedAdminMobile(perm)) {
+                localStorage.removeItem('homestech_active_user');
+                alert("Tài khoản của bạn thuộc nhóm quyền 'user' nên không có quyền truy cập trang Quản Trị Mobile!");
+                window.location.replace('baocao.html');
+                return;
+            }
+
+            // Lưu quyền hiện tại vào window để admin_mobile.js dùng nếu cần ẩn/hiện nút Xóa
+            window.currentUserPermission = perm;
+
+            const permLabel = perm === 'admin' ? 'Admin' : 'Quản lý';
             document.getElementById('adminLoginScreen').classList.add('hidden');
             document.getElementById('adminApp').classList.remove('hidden');
-            document.getElementById('loggedStaffDisplay').textContent = `${userObj.name} ${userObj.role ? '(' + userObj.role + ')' : ''}`;
+            document.getElementById('loggedStaffDisplay').textContent = `${userObj.name} (${permLabel})`;
             document.getElementById('bannerStaffName').textContent = `Xin chào, ${userObj.name}`;
         }
 
@@ -451,6 +471,7 @@
                                 id,
                                 name: st.name,
                                 role: st.role || 'Nhân viên',
+                                permission: (st.permission || 'user').toLowerCase(),
                                 username: st.username
                             };
                         }
@@ -459,10 +480,23 @@
 
                 // Tài khoản quản trị mặc định dự phòng nếu chưa tạo trong staffs
                 if (!matchedUser && u.toLowerCase() === 'admin' && p === '123456') {
-                    matchedUser = { id: 'admin_root', name: 'Quản Trị Viên', role: 'Admin', username: 'admin' };
+                    matchedUser = {
+                        id: 'admin_root',
+                        name: 'Quản Trị Viên',
+                        role: 'Admin',
+                        permission: 'admin',
+                        username: 'admin'
+                    };
                 }
 
                 if (matchedUser) {
+                    // Chặn ngay lúc đăng nhập nếu tài khoản chỉ có quyền 'user'
+                    if (!isAllowedAdminMobile(matchedUser.permission)) {
+                        errEl.textContent = "Tài khoản phân quyền 'user' không được phép truy cập trang này!";
+                        errEl.classList.remove('hidden');
+                        return;
+                    }
+
                     localStorage.setItem('homestech_active_user', JSON.stringify(matchedUser));
                     localStorage.setItem('homestech_last_staff', matchedUser.name);
                     applyLoggedInUser(matchedUser);

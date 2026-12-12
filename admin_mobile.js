@@ -1,5 +1,5 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-import { getDatabase, ref, push, onValue, update, remove } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+import { getDatabase, ref, push, onValue, update, remove ,get } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyCUREZAu7XSS6-JwdpUL-FbqFv0gLVIQMk",
@@ -16,6 +16,14 @@ const db = getDatabase(initializeApp(firebaseConfig));
 let allManagementTasks = {};
 
 const filterMonthEl = document.getElementById('filterMonth');
+function getTodayStrVN() {
+    const now = new Date();
+    const vnDate = new Date(now.toLocaleString("en-US", { timeZone: "Asia/Ho_Chi_Minh" }));
+    const y = vnDate.getFullYear();
+    const m = String(vnDate.getMonth() + 1).padStart(2, '0');
+    const d = String(vnDate.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+}
 if (filterMonthEl) {
     filterMonthEl.value = new Date().toISOString().slice(0, 7);
 }
@@ -71,6 +79,7 @@ window.triggerDataLoad = () => {
     const toDate = document.getElementById('filterToDate') ? document.getElementById('filterToDate').value : "";
     const currentMonth = filterMonthEl ? filterMonthEl.value : ""; // Định dạng YYYY-MM
 
+    // A. Bộ lọc chung cho Dashboard, Duyệt KPI, Báo Cáo (lọc theo tháng hoặc khoảng ngày)
     const entries = Object.entries(allManagementTasks).filter(([id, d]) => {
         // Lấy ngày tạo chuẩn (cắt bỏ phần giờ nếu có, lấy YYYY-MM-DD)
         const taskDate = d.ngayTao ? d.ngayTao.split('T')[0] : (d.thoiGianKetThuc ? d.thoiGianKetThuc.split('T')[0] : "");
@@ -129,11 +138,56 @@ window.triggerDataLoad = () => {
         return (taskB.ngayTao || '').localeCompare(taskA.ngayTao || '');
     });
 
+    // B. Bộ lọc RIÊNG cho Tab "Công Việc":
+    // Mặc định hiển thị công việc trong ngày hôm nay + toàn bộ việc Chờ triển khai / Đang thực hiện / Tạm ngưng
+    const todayStr = getTodayStrVN();
+    const isFilteringByDate = Boolean(fromDate || toDate);
+
+    const taskTabEntries = Object.entries(allManagementTasks).filter(([id, d]) => {
+        const taskDate = d.ngayTao ? d.ngayTao.split('T')[0] : (d.thoiGianKetThuc ? d.thoiGianKetThuc.split('T')[0] : "");
+        const endDate = d.thoiGianKetThuc ? d.thoiGianKetThuc.split('T')[0] : "";
+
+        // Vẫn lọc theo kỹ thuật viên nếu có chọn trong bộ lọc
+        if (selectedStaff && d.ktPhuTrach !== selectedStaff && d.ktHoTro !== selectedStaff) {
+            return false;
+        }
+
+        // Khi người dùng chủ động chọn Từ ngày / Đến ngày -> tra cứu đúng khoảng ngày đó
+        if (isFilteringByDate) {
+            if (!taskDate) return false;
+            if (fromDate && toDate) return taskDate >= fromDate && taskDate <= toDate;
+            if (fromDate) return taskDate >= fromDate;
+            if (toDate) return taskDate <= toDate;
+        }
+
+        // Chế độ mặc định (chưa chọn khoảng ngày):
+        const status = d.tinhTrang || 'Chờ triển khai';
+        const isPendingOrActive = (status === 'Chờ triển khai' || status === 'Đang thực hiện' || status === 'Tạm ngưng');
+        const isTodayTask = (taskDate === todayStr || endDate === todayStr);
+
+        return isPendingOrActive || isTodayTask;
+    });
+
+    // Sắp xếp danh sách tab Công Việc theo thứ tự ưu tiên trạng thái
+    taskTabEntries.sort(([idA, taskA], [idB, taskB]) => {
+        const getStatusWeight = (status) => {
+            if (status === 'Chờ triển khai') return 1;
+            if (status === 'Đang thực hiện') return 2;
+            if (status === 'Tạm ngưng') return 3;
+            if (status === 'Đã hoàn thành') return 4;
+            return 5;
+        };
+        const wA = getStatusWeight(taskA.tinhTrang);
+        const wB = getStatusWeight(taskB.tinhTrang);
+        if (wA !== wB) return wA - wB;
+        return (taskB.ngayTao || '').localeCompare(taskA.ngayTao || '');
+    });
+
     // Render lại toàn bộ các khu vực dữ liệu
     renderKpiMobileList(entries);
     renderMobileReport(entries);
     renderDashboardMetrics(entries);
-    renderAdminMasterTaskList(entries);
+    renderAdminMasterTaskList(taskTabEntries); // 👈 Truyền danh sách riêng vào Tab Công Việc
     renderPerformanceReport(entries);
 };
 // 5. Nút đặt lại bộ lọc
@@ -1212,4 +1266,3 @@ function renderPerformanceReport(entries) {
     // Gộp cả biểu đồ tổng quan và danh sách chi tiết vào container
     container.innerHTML = chartHtml + detailsHtml;
 }
-

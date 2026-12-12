@@ -1881,7 +1881,7 @@ window.submitCompleteTaskWithPayment = (e) => {
     getFreshGPS((freshGps) => {
         const task = allAssignedTasks[id] || {};
         let tangCaList = task.tangCaList || [];
-        const nowISO = new Date().toISOString();
+        const nowISO = getLocalISOString(new Date());
 
         // Tự động kết thúc các ca tăng ca đang chạy nếu có
         if (tangCaList.length > 0) {

@@ -42,6 +42,12 @@ window.login = (e) => {
         if (matchedUser) {
             matchedUser.firebaseId = matchedKey; // Lưu lại firebaseId chuẩn
             localStorage.setItem('techUser', JSON.stringify(matchedUser));
+            localStorage.setItem('homestech_active_user', JSON.stringify({
+                name: matchedUser.name,
+                username: matchedUser.username,
+                role: matchedUser.role || 'Kỹ thuật viên',
+                permission: matchedUser.permission || 'user'
+            }));
             currentUser = matchedUser;
             initApp();
         } else {
@@ -50,9 +56,22 @@ window.login = (e) => {
     }, { onlyOnce: true });
 };
 
-window.logout = () => { localStorage.removeItem('techUser'); location.reload(); };
+window.logout = () => {
+    localStorage.removeItem('techUser');
+    localStorage.removeItem('homestech_active_user');
+    location.reload();
+};
 
 function initApp() {
+    // Đồng bộ phiên đăng nhập sang trang chấm công chamconght.html
+    if (currentUser) {
+        localStorage.setItem('homestech_active_user', JSON.stringify({
+            name: currentUser.name,
+            username: currentUser.username,
+            role: currentUser.role || 'Kỹ thuật viên',
+            permission: currentUser.permission || 'user'
+        }));
+    }
     document.getElementById('loginScreen').classList.add('hidden');
     document.getElementById('mainApp').classList.remove('hidden');
     document.getElementById('userNameDisplay').textContent = currentUser.name;

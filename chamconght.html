@@ -423,6 +423,128 @@
         let pendingOutsideCheckData = null;
         let myMonthRawLogs = {};
 
+        // ================= GỬI THÔNG BÁO TELEGRAM TỰ ĐỘNG =================
+        async function getTelegramRecipientsAndConfig(staffName) {
+            const snap = await get(ref(db, 'settings/telegram'));
+            if (!snap.exists()) return null;
+            const config = snap.val();
+            if (!config.botToken) return null;
+
+            const chatIds = new Set();
+            if (config.adminChatId) {
+                chatIds.add(String(config.adminChatId).trim());
+            }
+
+            if (staffName) {
+                const staffSnap = await get(ref(db, 'staffs'));
+                if (staffSnap.exists()) {
+                    const matched = Object.values(staffSnap.val()).find(
+                        s => s.name === staffName
+                    );
+                    if (matched && matched.telegramId) {
+                        chatIds.add(String(matched.telegramId).trim());
+                    }
+                }
+            }
+
+            if (chatIds.size === 0) return null;
+            return { botToken: config.botToken, chatIds: Array.from(chatIds) };
+        }
+
+        async function sendAttendanceTelegram(record) {
+            try {
+                const tg = await getTelegramRecipientsAndConfig(record.staffName);
+                if (!tg) return;
+
+                const isIn = record.action === 'IN';
+                const icon = isIn ? '🟢' : '🔵';
+                const actionLabel = isIn ? 'VÀO CA (IN)' : 'TAN CA (OUT)';
+                const locLabel = record.isInsideCompany
+                    ? `✅ Tại công ty (cách ${record.distanceMeters}m)`
+                    : `⚠️ NGOÀI CÔNG TY (cách ${record.distanceMeters}m - Chờ duyệt)`;
+
+                const mapLink = record.gps
+                    ? `https://www.google.com/maps?q=${encodeURIComponent(record.gps)}`
+                    : '';
+
+                let text =
+                    `${icon} <b>[CHẤM CÔNG ${actionLabel}]</b>\n\n` +
+                    `👤 <b>Nhân sự:</b> ${record.staffName}\n` +
+                    `🕒 <b>Ca làm việc:</b> Ca ${record.shift} (${record.time} • ${record.date.split('-').reverse().join('/')})\n` +
+                    `⏱️ <b>Đánh giá giờ:</b> ${record.timeStatus}\n` +
+                    `📍 <b>Vị trí:</b> ${locLabel}\n`;
+
+                if (!isIn && record.workMinutes !== undefined) {
+                    text += `⏳ <b>Thời gian ca này:</b> ${formatDuration(record.workMinutes)} (${record.workHours} giờ)\n`;
+                }
+                if (record.reason) {
+                    text += `📝 <b>Lý do giải trình:</b> ${record.reason}\n`;
+                }
+                if (mapLink) {
+                    text += `🗺️ <a href="${mapLink}">Xem tọa độ GPS trên bản đồ</a>`;
+                }
+
+                for (const chatId of tg.chatIds) {
+                    if (record.photoBase64 && record.photoBase64.startsWith('data:image')) {
+                        const blob = await (await fetch(record.photoBase64)).blob();
+                        const formData = new FormData();
+                        formData.append('chat_id', chatId);
+                        formData.append('photo', blob, 'checkin.jpg');
+                        formData.append('caption', text);
+                        formData.append('parse_mode', 'HTML');
+
+                        fetch(`https://api.telegram.org/bot${tg.botToken}/sendPhoto`, {
+                            method: 'POST',
+                            body: formData
+                        }).catch(err => console.error('Lỗi gửi ảnh chấm công Telegram:', err));
+                    } else {
+                        fetch(`https://api.telegram.org/bot${tg.botToken}/sendMessage`, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({
+                                chat_id: chatId,
+                                text: text,
+                                parse_mode: 'HTML',
+                                disable_web_page_preview: true
+                            })
+                        }).catch(err => console.error('Lỗi gửi tin chấm công Telegram:', err));
+                    }
+                }
+            } catch (err) {
+                console.error('Lỗi sendAttendanceTelegram:', err);
+            }
+        }
+
+        async function sendLeaveTelegram(leaveData) {
+            try {
+                const tg = await getTelegramRecipientsAndConfig(leaveData.staffName);
+                if (!tg) return;
+
+                const text =
+                    `📄 <b>[ĐƠN XIN NGHỈ PHÉP MỚI]</b>\n\n` +
+                    `👤 <b>Nhân sự:</b> ${leaveData.staffName}\n` +
+                    `📌 <b>Loại phép:</b> ${leaveData.leaveType}\n` +
+                    `🗓️ <b>Thời gian:</b> ${leaveData.previewText} (<b>${leaveData.totalDays} ngày</b>)\n` +
+                    `📝 <b>Lý do:</b> ${leaveData.reason}\n` +
+                    `🕒 <b>Gửi lúc:</b> ${leaveData.createdAt}\n` +
+                    `⏳ <b>Trạng thái:</b> Chờ duyệt`;
+
+                for (const chatId of tg.chatIds) {
+                    fetch(`https://api.telegram.org/bot${tg.botToken}/sendMessage`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            chat_id: chatId,
+                            text: text,
+                            parse_mode: 'HTML'
+                        })
+                    }).catch(err => console.error('Lỗi gửi tin nghỉ phép Telegram:', err));
+                }
+            } catch (err) {
+                console.error('Lỗi sendLeaveTelegram:', err);
+            }
+        }
+
         // 2. Thời gian thực
         function getVNNow() {
             const now = new Date();
@@ -482,7 +604,6 @@
                 const isOut = log.action === 'OUT' || log.checkType === 'Tan ca';
 
                 if (isIn) {
-                    // Nếu có IN trước đó chưa OUT thì đẩy vào danh sách là phiên thiếu OUT
                     if (pendingIn) {
                         pairs.push({ inLog: pendingIn, outLog: null, workMinutes: 0, isCompleteValid: false });
                     }
@@ -501,7 +622,6 @@
                         });
                         pendingIn = null;
                     } else {
-                        // OUT lẻ không có IN trước đó -> không hợp lệ tính công
                         pairs.push({ inLog: null, outLog: log, workMinutes: 0, isCompleteValid: false });
                     }
                 }
@@ -535,12 +655,9 @@
                 }
             }
 
-            // Chỉ khi có đủ cặp IN-OUT hợp lệ mới tính công:
-            // Mỗi cặp IN-OUT hợp lệ tính theo tỷ lệ ca chuẩn 4 tiếng (240 phút = 0.5 công), tối đa 0.5 công/ca và 1.0 công/ngày
             let dayCredit = 0;
             for (const p of pairs) {
                 if (!p.isCompleteValid) continue;
-                // Nếu làm >= 210 phút (3.5 tiếng, đã trừ châm chước đầu/cuối ca) thì tính trọn 0.5 công cho ca đó, ngược lại tính tỷ lệ làm tròn 2 chữ số
                 const shiftCredit = p.workMinutes >= 210
                     ? 0.5
                     : Math.min(0.5, Math.round((p.workMinutes / 240) * 0.5 * 100) / 100);
@@ -558,7 +675,6 @@
             const totalMin = vnDate.getHours() * 60 + vnDate.getMinutes();
 
             if (!openIn) {
-                // Chưa có IN đang mở -> Bắt buộc chấm IN
                 const isMorning = totalMin < 12 * 60 + 30;
                 return {
                     action: "IN",
@@ -569,7 +685,6 @@
                     openIn: null
                 };
             } else {
-                // Đã có IN -> Bắt buộc chấm OUT để chốt ca của lượt IN đó
                 const shift = openIn.shift || (totalMin < 13 * 60 ? "Sáng" : "Chiều");
                 const isMorning = shift === "Sáng";
                 return {
@@ -699,14 +814,12 @@
                 const timeStr = `${String(vn.getHours()).padStart(2, '0')}:${String(vn.getMinutes()).padStart(2, '0')}:${String(vn.getSeconds()).padStart(2, '0')}`;
                 const next = getNextActionInfo(vn);
 
-                // Ràng buộc: Nếu đang ở chế độ OUT nhưng không tìm thấy bản ghi IN mở -> chặn tuyệt đối
                 if (next.action === "OUT" && !next.openIn) {
                     throw new Error("Bạn chưa chấm công IN nên không thể chấm OUT!");
                 }
 
                 const timeEval = evaluateTimeStatus(next, vn);
 
-                // Tính thời gian làm việc thực tế (OUT - IN) nếu đang chấm OUT
                 let workMinutes = 0;
                 let workHours = 0;
                 let pairedInId = "";
@@ -725,9 +838,9 @@
                     date: dateStr,
                     time: timeStr,
                     timestamp: nowTs,
-                    action: next.action,          // "IN" hoặc "OUT"
+                    action: next.action,
                     shift: next.shift,
-                    checkType: next.checkType,    // "Vào ca" hoặc "Tan ca"
+                    checkType: next.checkType,
                     timeStatus: timeEval.label,
                     minutesDiff: timeEval.minutesDiff,
                     pairedInId,
@@ -740,13 +853,16 @@
                 };
 
                 if (isInside) {
-                    await push(ref(db, `attendanceLogs/${dateStr}`), {
+                    const finalRecord = {
                         ...baseRecord,
                         photoBase64: "",
                         reason: "",
                         approvalStatus: "Hợp lệ",
                         adminNote: ""
-                    });
+                    };
+                    await push(ref(db, `attendanceLogs/${dateStr}`), finalRecord);
+                    sendAttendanceTelegram(finalRecord);
+
                     if (next.action === "IN") {
                         alert(`Đã chấm công IN (${next.shift}) thành công lúc ${timeStr}!`);
                     } else {
@@ -884,13 +1000,15 @@
             btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Đang gửi duyệt...`;
 
             try {
-                await push(ref(db, `attendanceLogs/${pendingOutsideCheckData.date}`), {
+                const finalOutsideRecord = {
                     ...pendingOutsideCheckData,
                     photoBase64: capturedPhotoBase64,
                     reason: reason,
                     approvalStatus: "Chờ duyệt",
                     adminNote: ""
-                });
+                };
+                await push(ref(db, `attendanceLogs/${pendingOutsideCheckData.date}`), finalOutsideRecord);
+                sendAttendanceTelegram(finalOutsideRecord);
 
                 alert(`Đã gửi chấm công ${pendingOutsideCheckData.action} (Ca ${pendingOutsideCheckData.shift}) lúc ${pendingOutsideCheckData.time}. Đang chờ Quản lý phê duyệt!`);
                 window.closeOutsideModal();
@@ -1156,8 +1274,8 @@
         function computeLeaveCalculation() {
             const fromDate = document.getElementById('leaveFromDate').value;
             const toDate = document.getElementById('leaveToDate').value;
-            const fromSession = document.getElementById('leaveFromSession').value; // "Sáng" | "Chiều"
-            const toSession = document.getElementById('leaveToSession').value;     // "Sáng" | "Chiều"
+            const fromSession = document.getElementById('leaveFromSession').value;
+            const toSession = document.getElementById('leaveToSession').value;
 
             if (!fromDate || !toDate) return { valid: false, error: "Vui lòng chọn đầy đủ ngày bắt đầu và kết thúc!" };
             if (toDate < fromDate) return { valid: false, error: "Ngày kết thúc không được nhỏ hơn ngày bắt đầu!" };
@@ -1234,7 +1352,6 @@
             }
         };
 
-        // Gọi tính ngay khi mở trang lần đầu
         window.recalcLeaveDays();
 
         window.submitLeaveRequest = async (e) => {
@@ -1263,7 +1380,7 @@
                 const vn = getVNNow();
                 const createdStr = `${String(vn.getHours()).padStart(2, '0')}:${String(vn.getMinutes()).padStart(2, '0')} ${String(vn.getDate()).padStart(2, '0')}/${String(vn.getMonth() + 1).padStart(2, '0')}/${vn.getFullYear()}`;
 
-                await push(ref(db, 'leaveRequests'), {
+                const leavePayload = {
                     staffName: loggedUser.name,
                     username: loggedUser.username || "",
                     fromDate: calc.fromDate,
@@ -1278,7 +1395,10 @@
                     adminNote: "",
                     createdAt: createdStr,
                     timestamp: Date.now()
-                });
+                };
+
+                await push(ref(db, 'leaveRequests'), leavePayload);
+                sendLeaveTelegram({ ...leavePayload, previewText: calc.previewText });
 
                 alert(`Đã gửi đơn xin nghỉ (${calc.totalDays} ngày) thành công! Trạng thái: Chờ duyệt.`);
                 document.getElementById('leaveReason').value = "";
